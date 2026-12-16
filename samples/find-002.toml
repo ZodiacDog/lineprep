@@ -1,0 +1,13 @@
+# Sample ingredients for boneyard.log-a-find (SYNTHETIC demo data, not a real find)
+# This photo has no GPS in its EXIF, so the position is typed in by hand.
+photo = "samples/photos/find-002-bone.jpg"
+find_id = "BY-DEMO-0002"
+description = "Long-bone fragment with straight cut-like marks; unidentified"
+depth = 64
+depth_unit = "ft"
+layer = "frozen silt (muck)"
+lat = 64.8401
+lon = -147.7203
+finder = "Demo volunteer"
+notes = "Marks could be saw cuts or modern damage; needs raking-light photos."
+ledger = "demo-out/boneyard-finds.jsonl"

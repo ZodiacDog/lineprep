@@ -155,7 +155,7 @@ fn report(kitchen: &Kitchen, s: &Session, o: &Outcome) {
         }
     }
     for (id, out) in &s.outputs {
-        if let Some(h) = out.get("head").and_then(|h| h.as_str()) {
+        if let (Some(h), true) = (out.get("head").and_then(|h| h.as_str()), out.get("entry").is_some()) {
             println!("Ledger head after step '{id}': {h}  (write this down somewhere the ledger's writer can't change)");
         }
         if out.get("ok").and_then(|v| v.as_bool()) == Some(false) {
@@ -344,7 +344,11 @@ fn real_main() -> Result<()> {
                         println!("  - {p}");
                     }
                 }
-                println!("Head: {}", r.head);
+                if r.ok {
+                    println!("Head: {}", r.head);
+                } else {
+                    println!("Last trusted head (before the first problem): {}", r.head);
+                }
                 println!("Note: {}", r.note);
                 if !r.ok {
                     std::process::exit(1);
