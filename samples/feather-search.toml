@@ -1,0 +1,5 @@
+# EXAMPLE ingredients for boneyard.feather-search (example data)
+area = "Example: frozen silt lens beside a past bone find"
+volume_l = 20
+frozen = "yes"
+sedadna = "no"

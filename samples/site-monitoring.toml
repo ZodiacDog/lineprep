@@ -1,0 +1,7 @@
+# EXAMPLE ingredients for boneyard.site-monitoring (example data)
+memory_readings = 32000
+channels = 2
+interval_minutes = 30
+visit_days = 120
+faces = "Example: east face (shaded) and south face (sunny)"
+budget = "moderate"

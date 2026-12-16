@@ -1,0 +1,8 @@
+# EXAMPLE ingredients for boneyard.soil-sampling (example data, not a real section)
+section = "Example section A, east face"
+top_cm = 10
+bottom_cm = 40
+interval_cm = 5
+prefix = "EX"
+dating = "undated"
+observations = "Example: organic-rich band near 25 cm"

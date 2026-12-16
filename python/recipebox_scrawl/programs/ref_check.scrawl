@@ -1,0 +1,83 @@
+# ═══════════════════════════════════════════════════════════════
+# Recipe Box · ref_check.scrawl - is a {{template}} reference allowed here · SCRAWL (ROSETTA v1.4.0)
+#
+# Inputs: R1 = head (1 ingredients, 2 files, 3 steps, 4 recipe, other = unknown)
+#         R2 = 1 when the reference has the right shape
+#         R3 = context (1 utensil argument, 2 prompt)
+#         R4 = target step (0 missing, 1 earlier step, 2 a prompt step)
+# yields R10 = 0 ok, 1 bad ingredient ref, 2 bad file ref, 3 unknown or later step,
+#              4 utensil reads a prompt step, 5 bad recipe ref, 6 unknown head
+#
+# This copy's sample inputs yield [4].
+# Inputs are set by the host as compare-and-swap lines between
+# '# @inputs-begin' and '# @inputs-end' (SCRAWL has no immediate load).
+# Equality tests are countdowns: 'loop Rn: goto L' subtracts 1 and jumps
+# when the result is not 0 (SCRAWL has no subtract or compare). R0 stays 0,
+# so 'if R0: goto L else: goto L' is an unconditional jump. R9 takes the
+# compare-and-swap results; R100 and up are scratch registers.
+# scrawl/check_scrawl.py checks this against python/recipebox/policy.py
+# and src/policy.rs on every case of its domain.
+#
+# Author: Michael L. McKnight (ML) · ML Innovations Research Lab
+# Contributor: Korg (AI assistant) · MIT License
+# ═══════════════════════════════════════════════════════════════
+
+# @policy inputs=R1,R2,R3,R4 output=R10
+
+# @inputs-begin
+R9 = state.compare_and_swap(R1, expected=0, new=3)
+R9 = state.compare_and_swap(R2, expected=0, new=1)
+R9 = state.compare_and_swap(R3, expected=0, new=1)
+R9 = state.compare_and_swap(R4, expected=0, new=2)
+# @inputs-end
+
+state.store(addr=100, R1)
+if R100: goto head_dec else: goto r6
+head_dec:
+loop R100: goto head_ge2
+# head == 1: ingredients
+if R2: goto emit else: goto r1
+head_ge2:
+loop R100: goto head_ge3
+# head == 2: files
+if R2: goto emit else: goto r2
+head_ge3:
+loop R100: goto head_ge4
+# head == 3: steps
+if R4: goto target_dec else: goto r3
+target_dec:
+state.store(addr=101, R4)
+loop R101: goto target_ge2
+if R0: goto emit else: goto emit
+target_ge2:
+loop R101: goto emit
+# target is a prompt step: only a utensil argument (context 1) may not read it
+state.store(addr=102, R3)
+if R102: goto ctx_dec else: goto emit
+ctx_dec:
+loop R102: goto emit
+if R0: goto r4 else: goto r4
+head_ge4:
+loop R100: goto r6
+# head == 4: recipe
+if R2: goto emit else: goto r5
+r1:
+R9 = state.compare_and_swap(R10, expected=0, new=1)
+if R0: goto emit else: goto emit
+r2:
+R9 = state.compare_and_swap(R10, expected=0, new=2)
+if R0: goto emit else: goto emit
+r3:
+R9 = state.compare_and_swap(R10, expected=0, new=3)
+if R0: goto emit else: goto emit
+r4:
+R9 = state.compare_and_swap(R10, expected=0, new=4)
+if R0: goto emit else: goto emit
+r5:
+R9 = state.compare_and_swap(R10, expected=0, new=5)
+if R0: goto emit else: goto emit
+r6:
+R9 = state.compare_and_swap(R10, expected=0, new=6)
+emit:
+yield R10
+halt

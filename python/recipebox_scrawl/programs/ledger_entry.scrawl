@@ -1,0 +1,80 @@
+# ═══════════════════════════════════════════════════════════════
+# Recipe Box · ledger_entry.scrawl - what is wrong with one ledger line · SCRAWL (ROSETTA v1.4.0)
+#
+# Inputs: R1 = blank line, R2 = JSON parses, R3 = required fields present,
+#         R4 = extra fields, R5 = seq is right, R6 = prev matches, R7 = hash matches,
+#         R8 = photo (0 none, 1 matches, 2 changed or missing)
+# yields one code per problem: 1 blank, 2 not JSON, 3 missing fields (these stop the line),
+#        then 4 extra fields, 5 seq, 6 prev, 7 hash, 8 photo; nothing when the line is fine
+#
+# This copy's sample inputs yield [5, 7].
+# Inputs are set by the host as compare-and-swap lines between
+# '# @inputs-begin' and '# @inputs-end' (SCRAWL has no immediate load).
+# Equality tests are countdowns: 'loop Rn: goto L' subtracts 1 and jumps
+# when the result is not 0 (SCRAWL has no subtract or compare). R0 stays 0,
+# so 'if R0: goto L else: goto L' is an unconditional jump. R9 takes the
+# compare-and-swap results; R100 and up are scratch registers.
+# scrawl/check_scrawl.py checks this against python/recipebox/policy.py
+# and src/policy.rs on every case of its domain.
+#
+# Author: Michael L. McKnight (ML) · ML Innovations Research Lab
+# Contributor: Korg (AI assistant) · MIT License
+# ═══════════════════════════════════════════════════════════════
+
+# @policy inputs=R1,R2,R3,R4,R5,R6,R7,R8 output=yields
+
+# @inputs-begin
+R9 = state.compare_and_swap(R2, expected=0, new=1)
+R9 = state.compare_and_swap(R3, expected=0, new=1)
+R9 = state.compare_and_swap(R6, expected=0, new=1)
+R9 = state.compare_and_swap(R8, expected=0, new=1)
+# @inputs-end
+
+if R1: goto y1 else: goto parse
+parse:
+if R2: goto fields else: goto y2
+fields:
+if R3: goto extra else: goto y3
+extra:
+if R4: goto y4 else: goto seq
+y4:
+R9 = state.compare_and_swap(R14, expected=0, new=4)
+yield R14
+seq:
+if R5: goto prev else: goto y5
+y5:
+R9 = state.compare_and_swap(R15, expected=0, new=5)
+yield R15
+prev:
+if R6: goto hash else: goto y6
+y6:
+R9 = state.compare_and_swap(R16, expected=0, new=6)
+yield R16
+hash:
+if R7: goto photo else: goto y7
+y7:
+R9 = state.compare_and_swap(R17, expected=0, new=7)
+yield R17
+photo:
+state.store(addr=100, R8)
+if R100: goto photo_dec else: goto done
+photo_dec:
+loop R100: goto y8
+if R0: goto done else: goto done
+y8:
+R9 = state.compare_and_swap(R18, expected=0, new=8)
+yield R18
+done:
+halt
+y1:
+R9 = state.compare_and_swap(R11, expected=0, new=1)
+yield R11
+halt
+y2:
+R9 = state.compare_and_swap(R12, expected=0, new=2)
+yield R12
+halt
+y3:
+R9 = state.compare_and_swap(R13, expected=0, new=3)
+yield R13
+halt

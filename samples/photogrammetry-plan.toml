@@ -1,0 +1,6 @@
+# EXAMPLE ingredients for boneyard.photogrammetry-plan (example data, not a real find)
+subject = "Example: bison skull in a silt bank"
+object_length = 55
+object_unit = "cm"
+distance = 1.5
+distance_unit = "m"
