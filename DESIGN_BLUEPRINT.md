@@ -3,7 +3,7 @@
 **Status:** v0.1 blueprint, 2026-12-16 (America/Chicago)
 **Creator:** Michael L. McKnight (ML) / ML Innovations Research Lab
 **Contributor:** Korg (AI assistant)
-**Working name:** Recipe Box (final name is ML's pick, see §2)
+**Name:** Recipe Box (final, chosen by ML on 2026-12-16; see §2)
 **First prototype language:** Rust (Python and SCRAWL ports follow, see §12)
 
 ---
@@ -31,17 +31,21 @@ Design goals, in priority order:
 4. **Human-readable.** A recipe is a folder of TOML and Markdown you can read and edit in Notepad.
 5. **Shareable and verifiable.** Bundles carry hashes; tampering is detected on unpack.
 
-## 2. Name options (ML to pick)
+## 2. Name — decided: **Recipe Box**
 
-| Name | Why | Note |
+**Decision (2026-12-16):** ML chose **Recipe Box** as the final name. It is used everywhere: README, CLI help, crate description, and this blueprint. The command-line binary is `recipe` and the Rust crate is `recipebox`.
+
+Options that were considered, for the record:
+
+| Name | Why it was considered | Note |
 |---|---|---|
-| **Recipe Box** (working) | Plain, warm, says exactly what it is | Generic; harder to search for |
-| **Prompt Pantry** | Alliterative; the pantry holds ingredients and recipes | |
-| **Plated** | The output-first idea: your work, served | Common word, may collide with food brands |
-| **Sous** (as in sous-chef) | The AI is your sous-chef; short CLI name ("sous cook …") | Short names are often taken on crates.io / PyPI |
-| **Mise** (mise en place) | "Everything in its place" before cooking | **Collides** with the popular `mise` developer tool; not recommended |
+| **Recipe Box** (chosen) | Plain, warm, says exactly what it is | Generic word, so pair it with "ML Innovations" when searching |
+| Prompt Pantry | Alliterative; the pantry holds ingredients and recipes | |
+| Plated | Output-first: your work, served | Common word, may collide with food brands |
+| Sous (as in sous-chef) | The AI is your sous-chef | Short names are often taken on package registries |
+| Mise (mise en place) | "Everything in its place" | Collides with the popular `mise` developer tool |
 
-Name availability on GitHub, crates.io, PyPI and npm has **not** been checked yet; do that before publishing. The CLI binary is called `recipe` for now and is a one-line rename.
+Name availability on GitHub, crates.io, PyPI and npm has not been checked yet; do that before publishing.
 
 ## 3. Landscape: what already exists, and how Recipe Box differs
 

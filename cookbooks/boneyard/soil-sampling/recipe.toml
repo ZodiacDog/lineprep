@@ -1,0 +1,72 @@
+format = "recipebox/1"
+id = "boneyard.soil-sampling"
+name = "Soil-layer sampling for Younger Dryas impact markers"
+version = "0.1.0"
+kind = "procedure"
+summary = "Plan contiguous sediment sampling across a section to test for proposed Younger Dryas impact markers, with an honest account of the controversy and of reworked Alaskan muck."
+authors = ["ML / ML Innovations Research Lab (creator)", "Korg (AI assistant, contributor)"]
+license = "MIT"
+tags = ["stratigraphy", "younger-dryas", "sediment", "boneyard"]
+system = """
+You are assisting field scientists and volunteers at The Boneyard Alaska, a private Ice Age fossil site near Fairbanks owned by John Reeves.
+House rules: everything stays on the landowner's property unless he gives written permission; non-destructive first (photograph and measure before moving anything); if anything could be human remains or a cultural artifact, stop work, leave it in place, and notify the appropriate authorities.
+Be accurate and plain-spoken. Never invent identifications, dates, or measurements: say what is unknown and what would settle it. Do not present contested science as settled.
+"""
+
+[[ingredients]]
+id = "section"
+kind = "text"
+label = "Name or description of the exposed section"
+
+[[ingredients]]
+id = "top_cm"
+kind = "number"
+label = "Top of the interval to sample (cm below datum)"
+
+[[ingredients]]
+id = "bottom_cm"
+kind = "number"
+label = "Bottom of the interval to sample (cm below datum)"
+
+[[ingredients]]
+id = "interval_cm"
+kind = "number"
+label = "Sample thickness (cm)"
+default = "2"
+
+[[ingredients]]
+id = "prefix"
+kind = "text"
+label = "Sample id prefix"
+default = "YD"
+
+[[ingredients]]
+id = "dating"
+kind = "choice"
+label = "Is this section dated?"
+choices = ["undated", "dated-nearby", "dated-in-section"]
+default = "undated"
+
+[[ingredients]]
+id = "observations"
+kind = "text"
+label = "What the section looks like (layers, ice, organics, disturbance)"
+required = false
+
+[[steps]]
+id = "samples"
+title = "Build the contiguous sample table"
+kind = "utensil"
+utensil = "sampling.intervals"
+with = { top_cm = "{{ingredients.top_cm}}", bottom_cm = "{{ingredients.bottom_cm}}", interval_cm = "{{ingredients.interval_cm}}", prefix = "{{ingredients.prefix}}" }
+
+[[steps]]
+id = "plan"
+title = "Write the sampling plan"
+kind = "prompt"
+prompt = "steps/plan.md"
+
+[plating]
+title = "Younger Dryas sampling plan"
+formats = ["markdown", "json", "csv"]
+default = "markdown"

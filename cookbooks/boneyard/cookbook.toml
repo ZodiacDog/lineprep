@@ -1,0 +1,5 @@
+title = "The Boneyard Alaska"
+summary = "Field recipes for documenting and studying Ice Age finds at The Boneyard Alaska (John Reeves's property near Fairbanks) without removing anything from the site."
+authors = ["ML / ML Innovations Research Lab (creator)", "Korg (AI assistant, contributor)"]
+license = "MIT"
+recipes = ["log-a-find", "photogrammetry-plan", "soil-sampling", "feather-search", "site-monitoring"]

@@ -1,0 +1,119 @@
+format = "recipebox/1"
+id = "boneyard.log-a-find"
+name = "Log a find"
+version = "0.1.0"
+kind = "procedure"
+summary = "Record a fossil find at The Boneyard with its photo, GPS, depth and layer in a tamper-evident hash-chained ledger, then draft a catalog entry and a checklist of missing documentation."
+authors = ["ML / ML Innovations Research Lab (creator)", "Korg (AI assistant, contributor)"]
+license = "MIT"
+tags = ["paleontology", "field-record", "provenance", "boneyard"]
+system = """
+You are assisting field scientists and volunteers at The Boneyard Alaska, a private Ice Age fossil site near Fairbanks owned by John Reeves.
+House rules: everything stays on the landowner's property unless he gives written permission; non-destructive first (photograph and measure before moving anything); if anything could be human remains or a cultural artifact, stop work, leave it in place, and notify the appropriate authorities.
+Be accurate and plain-spoken. Never invent identifications, dates, or measurements: say what is unknown and what would settle it. Do not present contested science as settled.
+"""
+
+[[ingredients]]
+id = "photo"
+kind = "file"
+label = "Photo of the find in place (with a scale bar if possible)"
+
+[[ingredients]]
+id = "find_id"
+kind = "text"
+label = "Field id for the find"
+help = "e.g. BY-2026-0142"
+
+[[ingredients]]
+id = "description"
+kind = "text"
+label = "What was found"
+help = "Plain words; leave the identification open if unsure"
+
+[[ingredients]]
+id = "depth"
+kind = "number"
+label = "Depth below the surface or datum"
+
+[[ingredients]]
+id = "depth_unit"
+kind = "choice"
+label = "Unit of the depth"
+choices = ["m", "cm", "ft", "in"]
+default = "m"
+
+[[ingredients]]
+id = "layer"
+kind = "text"
+label = "Layer or context"
+required = false
+help = "e.g. frozen silt (muck), gravel contact, ice lens"
+
+[[ingredients]]
+id = "lat"
+kind = "number"
+label = "Latitude (decimal degrees); leave empty to use the photo's GPS"
+required = false
+
+[[ingredients]]
+id = "lon"
+kind = "number"
+label = "Longitude (decimal degrees); leave empty to use the photo's GPS"
+required = false
+
+[[ingredients]]
+id = "finder"
+kind = "text"
+label = "Who found it"
+required = false
+
+[[ingredients]]
+id = "notes"
+kind = "text"
+label = "Field notes"
+required = false
+
+[[ingredients]]
+id = "ledger"
+kind = "text"
+label = "Find ledger file"
+default = "boneyard-finds.jsonl"
+
+[[steps]]
+id = "exif"
+title = "Read the photo's camera, time and GPS"
+kind = "utensil"
+utensil = "exif.read"
+with = { path = "{{ingredients.photo}}" }
+
+[[steps]]
+id = "depth_m"
+title = "Convert the depth to metres"
+kind = "utensil"
+utensil = "units.length"
+with = { value = "{{ingredients.depth}}", from = "{{ingredients.depth_unit}}", to = "m" }
+
+[[steps]]
+id = "log"
+title = "Append the find to the hash-chained ledger"
+kind = "utensil"
+utensil = "findlog.append"
+with = { ledger = "{{ingredients.ledger}}", find_id = "{{ingredients.find_id}}", description = "{{ingredients.description}}", depth_m = "{{steps.depth_m.result}}", layer = "{{ingredients.layer}}", lat = "{{ingredients.lat}}", lon = "{{ingredients.lon}}", photo = "{{ingredients.photo}}", finder = "{{ingredients.finder}}", notes = "{{ingredients.notes}}" }
+
+[[steps]]
+id = "verify"
+title = "Verify the whole ledger"
+kind = "utensil"
+utensil = "findlog.verify"
+with = { ledger = "{{ingredients.ledger}}" }
+
+[[steps]]
+id = "catalog"
+title = "Draft the catalog entry and documentation checklist"
+kind = "prompt"
+prompt = "steps/catalog.md"
+
+[plating]
+title = "Boneyard find record"
+formats = ["markdown", "json", "csv"]
+default = "markdown"

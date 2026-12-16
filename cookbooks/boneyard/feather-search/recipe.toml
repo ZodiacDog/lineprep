@@ -1,0 +1,55 @@
+format = "recipebox/1"
+id = "boneyard.feather-search"
+name = "Feather and soft-tissue search"
+version = "0.1.0"
+kind = "procedure"
+summary = "A gentle screen-washing and handling protocol for finding feathers, hair and other soft tissue in frozen sediment, with sedimentary ancient DNA as an option and a plan to identify and date what turns up."
+authors = ["ML / ML Innovations Research Lab (creator)", "Korg (AI assistant, contributor)"]
+license = "MIT"
+tags = ["soft-tissue", "feather", "sedaDNA", "screen-washing", "boneyard"]
+system = """
+You are assisting field scientists and volunteers at The Boneyard Alaska, a private Ice Age fossil site near Fairbanks owned by John Reeves.
+House rules: everything stays on the landowner's property unless he gives written permission; non-destructive first (photograph and measure before moving anything); if anything could be human remains or a cultural artifact, stop work, leave it in place, and notify the appropriate authorities.
+Be accurate and plain-spoken. Never invent identifications, dates, or measurements: say what is unknown and what would settle it. Do not present contested science as settled.
+"""
+
+[[ingredients]]
+id = "area"
+kind = "text"
+label = "Where the sediment comes from (e.g. near the tusk bed, a thaw face)"
+
+[[ingredients]]
+id = "volume_l"
+kind = "number"
+label = "Volume of sediment to process (litres)"
+
+[[ingredients]]
+id = "meshes"
+kind = "text"
+label = "Screen mesh sizes available (mm)"
+default = "2, 1, 0.5"
+
+[[ingredients]]
+id = "frozen"
+kind = "choice"
+label = "Is the sediment still frozen?"
+choices = ["yes", "no", "partly"]
+default = "yes"
+
+[[ingredients]]
+id = "sedadna"
+kind = "choice"
+label = "Also plan sedimentary ancient DNA (sedaDNA) sampling?"
+choices = ["yes", "no"]
+default = "no"
+
+[[steps]]
+id = "protocol"
+title = "Write the screen-washing and handling protocol"
+kind = "prompt"
+prompt = "steps/protocol.md"
+
+[plating]
+title = "Feather and soft-tissue search protocol"
+formats = ["markdown", "json"]
+default = "markdown"

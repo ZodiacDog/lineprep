@@ -1,0 +1,10 @@
+# Sample ingredients for boneyard.log-a-find (SYNTHETIC demo data, not a real find)
+photo = "samples/photos/find-001-tusk.jpg"
+find_id = "BY-DEMO-0001"
+description = "Mammoth tusk tip, hollow end, about 40 cm exposed"
+depth = 19.8
+depth_unit = "m"
+layer = "frozen silt (muck), 0.5 m above gravel contact"
+finder = "Demo volunteer"
+notes = "Exposed by water cannon at the east face. Tusk cavity packed with silt; screen-wash the fill."
+ledger = "demo-out/boneyard-finds.jsonl"

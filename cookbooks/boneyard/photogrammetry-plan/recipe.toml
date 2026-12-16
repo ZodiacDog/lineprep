@@ -1,0 +1,100 @@
+format = "recipebox/1"
+id = "boneyard.photogrammetry-plan"
+name = "Photogrammetry capture plan"
+version = "0.1.0"
+kind = "procedure"
+summary = "Plan a non-contact 3D photo scan of a bone or tusk: exact photo counts, detail per pixel and framing from your camera, plus a step-by-step capture checklist."
+authors = ["ML / ML Innovations Research Lab (creator)", "Korg (AI assistant, contributor)"]
+license = "MIT"
+tags = ["photogrammetry", "3d", "digital-twin", "boneyard"]
+system = """
+You are assisting field scientists and volunteers at The Boneyard Alaska, a private Ice Age fossil site near Fairbanks owned by John Reeves.
+House rules: everything stays on the landowner's property unless he gives written permission; non-destructive first (photograph and measure before moving anything); if anything could be human remains or a cultural artifact, stop work, leave it in place, and notify the appropriate authorities.
+Be accurate and plain-spoken. Never invent identifications, dates, or measurements: say what is unknown and what would settle it. Do not present contested science as settled.
+"""
+
+[[ingredients]]
+id = "subject"
+kind = "text"
+label = "What you are scanning"
+help = "e.g. mammoth femur, cut-marked bone, tusk section"
+
+[[ingredients]]
+id = "object_length"
+kind = "number"
+label = "Longest dimension of the object"
+
+[[ingredients]]
+id = "object_unit"
+kind = "choice"
+label = "Unit of the object length"
+choices = ["mm", "cm", "m", "in", "ft"]
+default = "cm"
+
+[[ingredients]]
+id = "distance"
+kind = "number"
+label = "Planned camera-to-object distance"
+
+[[ingredients]]
+id = "distance_unit"
+kind = "choice"
+label = "Unit of the distance"
+choices = ["mm", "cm", "m", "in", "ft"]
+default = "m"
+
+[[ingredients]]
+id = "sensor_width_mm"
+kind = "number"
+label = "Camera sensor width in mm (full frame 36, APS-C about 23.5, many phones 5-10)"
+default = "23.5"
+
+[[ingredients]]
+id = "focal_length_mm"
+kind = "number"
+label = "Lens focal length in mm (the real one, not the 35 mm equivalent)"
+default = "35"
+
+[[ingredients]]
+id = "image_width_px"
+kind = "number"
+label = "Image width in pixels"
+default = "6000"
+
+[[ingredients]]
+id = "overlap"
+kind = "number"
+label = "Overlap between neighbouring photos (0.5-0.95)"
+default = "0.7"
+
+[[steps]]
+id = "object_mm"
+title = "Object length in mm"
+kind = "utensil"
+utensil = "units.length"
+with = { value = "{{ingredients.object_length}}", from = "{{ingredients.object_unit}}", to = "mm" }
+
+[[steps]]
+id = "distance_mm"
+title = "Distance in mm"
+kind = "utensil"
+utensil = "units.length"
+with = { value = "{{ingredients.distance}}", from = "{{ingredients.distance_unit}}", to = "mm" }
+
+[[steps]]
+id = "plan"
+title = "Compute the capture geometry"
+kind = "utensil"
+utensil = "photogrammetry.plan"
+with = { sensor_width_mm = "{{ingredients.sensor_width_mm}}", focal_length_mm = "{{ingredients.focal_length_mm}}", image_width_px = "{{ingredients.image_width_px}}", distance_mm = "{{steps.distance_mm.result}}", object_length_mm = "{{steps.object_mm.result}}", overlap = "{{ingredients.overlap}}" }
+
+[[steps]]
+id = "checklist"
+title = "Write the capture checklist"
+kind = "prompt"
+prompt = "steps/checklist.md"
+
+[plating]
+title = "Photogrammetry capture plan"
+formats = ["markdown", "json", "csv"]
+default = "markdown"

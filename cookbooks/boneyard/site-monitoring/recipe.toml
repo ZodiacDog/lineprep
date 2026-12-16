@@ -1,0 +1,67 @@
+format = "recipebox/1"
+id = "boneyard.site-monitoring"
+name = "Autonomous site monitoring plan"
+version = "0.1.0"
+kind = "program"
+summary = "Plan year-round unattended monitoring of the site: weather and permafrost temperature loggers, time-lapse cameras on thaw faces, seasonal drone mapping, and where geophysics helps; checks logger memory against the visit schedule."
+authors = ["ML / ML Innovations Research Lab (creator)", "Korg (AI assistant, contributor)"]
+license = "MIT"
+tags = ["monitoring", "permafrost", "drone", "time-lapse", "boneyard"]
+system = """
+You are assisting field scientists and volunteers at The Boneyard Alaska, a private Ice Age fossil site near Fairbanks owned by John Reeves.
+House rules: everything stays on the landowner's property unless he gives written permission; non-destructive first (photograph and measure before moving anything); if anything could be human remains or a cultural artifact, stop work, leave it in place, and notify the appropriate authorities.
+Be accurate and plain-spoken. Never invent identifications, dates, or measurements: say what is unknown and what would settle it. Do not present contested science as settled.
+"""
+
+[[ingredients]]
+id = "memory_readings"
+kind = "number"
+label = "Logger memory, in readings (from the logger's spec sheet)"
+
+[[ingredients]]
+id = "channels"
+kind = "number"
+label = "Sensors recorded per interval on that logger"
+default = "2"
+
+[[ingredients]]
+id = "interval_minutes"
+kind = "number"
+label = "Minutes between readings"
+default = "60"
+
+[[ingredients]]
+id = "visit_days"
+kind = "number"
+label = "Days between site visits to download data"
+default = "90"
+
+[[ingredients]]
+id = "faces"
+kind = "text"
+label = "Thaw faces or areas to watch"
+
+[[ingredients]]
+id = "budget"
+kind = "choice"
+label = "Rough budget"
+choices = ["shoestring", "moderate", "research-grant"]
+default = "moderate"
+
+[[steps]]
+id = "capacity"
+title = "How long the logger runs before memory fills"
+kind = "utensil"
+utensil = "logger.capacity"
+with = { memory_readings = "{{ingredients.memory_readings}}", channels = "{{ingredients.channels}}", interval_minutes = "{{ingredients.interval_minutes}}" }
+
+[[steps]]
+id = "plan"
+title = "Write the monitoring plan"
+kind = "prompt"
+prompt = "steps/plan.md"
+
+[plating]
+title = "Site monitoring plan"
+formats = ["markdown", "json", "csv"]
+default = "markdown"
