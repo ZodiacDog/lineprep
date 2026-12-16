@@ -1,9 +1,9 @@
 # Recipe Box — Design Blueprint
 
-**Status:** v0.1 blueprint, 2026-12-16 (America/Chicago)
+**Status:** v1.0.0 (Rust, Python and SCRAWL editions), 2026-12-16 (America/Chicago)
 **Creator:** Michael L. McKnight (ML) / ML Innovations Research Lab
 **Contributor:** Korg (AI assistant)
-**Name:** Recipe Box (final, chosen by ML on 2026-12-16; see §2)
+**Name:** Recipe Box (working name; chosen by ML on 2026-12-16, on hold after the v1 name check found a live trademark; see §2)
 **First prototype language:** Rust (Python and SCRAWL ports follow, see §12)
 
 ---
