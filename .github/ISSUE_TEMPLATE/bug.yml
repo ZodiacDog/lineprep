@@ -1,0 +1,27 @@
+name: Bug report
+description: Something is broken or gives a wrong result.
+labels: ["bug"]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Version and edition
+      placeholder: "recipe-py 1.0.0 (run with --version)"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Commands you ran
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: What it printed
+      render: text
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected

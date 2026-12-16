@@ -19,3 +19,19 @@ All times America/Chicago (CST, UTC-6).
 - scripts/demo.sh + docs/DEMO_TRANSCRIPT.txt: offline demo with synthetic sample data; the AI answer in the demo is a hand-written sample, no AI was called.
 - README, LICENSE (MIT), find-ledger head printed only for appends; broken ledgers report the last trusted head.
 - No live AI provider was called. Nothing pushed; local commits only.
+
+## 2026-12-16 14:40 CST — v1 name check: serious conflict, publishing held
+- GitHub ZodiacDog/recipe-box free; PyPI recipe-box and npm recipe-box taken; crates.io free.
+- RecipeBox (recipebox.com, eMeals) is an established recipe app with a live MCP server / ChatGPT app; USPTO THE RECIPE BOX Reg. 5080405 (class 9 recipe software) is LIVE. Under the brief's stop rule this is a serious conflict: nothing was published. Replacement names are being vetted (Recipe Card first).
+
+## 2026-12-16 15:05 CST — Python and SCRAWL editions, three-way parity
+- python/recipebox: full Python port (same CLI, format, 8 utensils, ledger, bundles, exports, manual and OpenAI-compatible backends), standard library only (+ tomli on 3.10). 41 pytest tests pass on Python 3.10 and 3.13.
+- python/recipebox_scrawl + 5 SCRAWL programs (step_action, ref_check, ledger_entry, bundle_entry, unpack_gate): every engine decision runs on rosetta 1.4.0; the Python host does text, files, ZIP, HTTP and EXIF.
+- scrawl/check_scrawl.py: all 5 programs check clean, frames round-trip byte-identical; 800 domain cases + 400 out-of-range cases agree across SCRAWL, Python and Rust (0 mismatches).
+- scripts/parity.py: a 69-command script through all three editions with a fixed clock; stdout, stderr, exit codes, 61 output files, 8 bundle manifests, AI requests to a mock server, and cross-edition unpacking are identical.
+
+## 2026-12-16 15:20 CST — Release polish (local only)
+- Broad-audience README with 2-minute quickstarts per edition and a call for volunteers; CONTRIBUTING, CHANGELOG 1.0.0, feedback and bug issue forms, GitHub Actions CI (Python 3.10-3.13, Rust fmt/clippy/test, SCRAWL check + parity).
+- scripts/rename.py + docs/RENAMING.md: one-step rename. Tested on a copy renamed to "Recipe Card": Rust 41 tests, pytest 41, parity OK, SCRAWL check OK, no old spellings left.
+- Rust: cargo fmt --check, clippy -D warnings and 41 tests clean. Nothing pushed; no repo created.
+

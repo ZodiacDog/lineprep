@@ -47,6 +47,14 @@ Options that were considered, for the record:
 
 Name availability on GitHub, crates.io, PyPI and npm has not been checked yet; do that before publishing.
 
+
+> **Update 2026-12-16 (v1 release check): name on hold.** Before publishing, a name check found an
+> established product called RecipeBox (RecipeBox LLC / eMeals: recipebox.com, App Store 4.7 stars with
+> 14K ratings, plus a live RecipeBox MCP server / ChatGPT app) and a live USPTO registration, THE RECIPE BOX
+> (serial 86733482, Reg. 5080405, class 9, recipe-management software). PyPI and npm "recipe-box" are also
+> taken. Publishing is held until ML picks a replacement; "Recipe Box" stays as the working name, and
+> scripts/rename.py changes every spelling in one step (docs/RENAMING.md).
+
 ## 3. Landscape: what already exists, and how Recipe Box differs
 
 | System | What it is | Portable file? | Runs code? | How Recipe Box interoperates |

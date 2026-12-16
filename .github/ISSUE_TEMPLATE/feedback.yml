@@ -1,0 +1,44 @@
+name: Feedback
+description: Tried it? Tell us how it went. Short is fine.
+title: "Feedback: "
+labels: ["feedback"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for trying Recipe Box! Anything helps, even one line. Please don't paste API keys or private data.
+  - type: dropdown
+    id: edition
+    attributes:
+      label: Which edition did you use?
+      options: [Python (recipe-py), Rust (recipe), SCRAWL (recipe-scrawl), Not sure, Didn't get that far]
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Your computer
+      options: [Windows, macOS, Linux, Other]
+  - type: textarea
+    id: tried
+    attributes:
+      label: What did you try?
+      placeholder: "Ran the quickstart, then cooked log-a-find with ChatGPT..."
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What happened? What did you expect?
+      placeholder: "It worked / I got stuck at... / The error said..."
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: A task you'd like as a recipe (optional)
+  - type: dropdown
+    id: again
+    attributes:
+      label: Would you use it again?
+      options: [Yes, Maybe, No]

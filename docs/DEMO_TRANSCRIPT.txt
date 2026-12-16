@@ -8,13 +8,13 @@ OK   boneyard.soil-sampling
 5 recipe(s), 5 valid, 0 invalid
 
 $ recipe cook boneyard.log-a-find --ingredients samples/find-001.toml
-Waiting for an AI answer on step 'catalog' (session 20261216-201957-275026).
-1. Open kitchen/20261216-201957-275026/prompts/catalog.md and paste it into any AI chat.
+Waiting for an AI answer on step 'catalog' (session 20261216-210050-8dfa93).
+1. Open kitchen/20261216-210050-8dfa93/prompts/catalog.md and paste it into any AI chat.
 2. Save the AI's reply to a file, then run:
-   recipe answer 20261216-201957-275026 --step catalog --file <reply.md>
-Ledger head after step 'log': 5998f4a5137b757770284cbc8ed49499ebd94cbe8aa99f694b73983a3c59fd78  (write this down somewhere the ledger's writer can't change)
+   recipe answer 20261216-210050-8dfa93 --step catalog --file <reply.md>
+Ledger head after step 'log': 104e36b5e94694069c1ad91c077618ba9befecc552497980630c0e7198cd0961  (write this down somewhere the ledger's writer can't change)
 
---- first lines of the prompt to paste into any AI (kitchen/20261216-201957-275026/prompts/catalog.md) ---
+--- first lines of the prompt to paste into any AI (kitchen/20261216-210050-8dfa93/prompts/catalog.md) ---
 You are carrying out step-by-step instructions from the recipe "Log a find" (id boneyard.log-a-find, version 0.1.0).
 
 You are assisting field scientists and volunteers at The Boneyard Alaska, a private Ice Age fossil site near Fairbanks owned by John Reeves.
@@ -22,44 +22,44 @@ House rules: everything stays on the landowner's property unless he gives writte
 ...
 15:<<<DATA steps.log.entry>>>
 16-{
-17-  "hash": "5998f4a5137b757770284cbc8ed49499ebd94cbe8aa99f694b73983a3c59fd78",
+17-  "hash": "104e36b5e94694069c1ad91c077618ba9befecc552497980630c0e7198cd0961",
 18-  "payload": {
 
-$ recipe answer 20261216-201957-275026 --step catalog --file samples/answers/find-001-catalog.md
-Cooked: session 20261216-201957-275026 is done (5 steps).
-Dish: kitchen/20261216-201957-275026/dish.json
-Serve it with: recipe plate 20261216-201957-275026 --to <folder> [--format markdown|json|csv|all]
-Ledger head after step 'log': 5998f4a5137b757770284cbc8ed49499ebd94cbe8aa99f694b73983a3c59fd78  (write this down somewhere the ledger's writer can't change)
+$ recipe answer 20261216-210050-8dfa93 --step catalog --file samples/answers/find-001-catalog.md
+Cooked: session 20261216-210050-8dfa93 is done (5 steps).
+Dish: kitchen/20261216-210050-8dfa93/dish.json
+Serve it with: recipe plate 20261216-210050-8dfa93 --to <folder> [--format markdown|json|csv|all]
+Ledger head after step 'log': 104e36b5e94694069c1ad91c077618ba9befecc552497980630c0e7198cd0961  (write this down somewhere the ledger's writer can't change)
 
-$ recipe plate 20261216-201957-275026 --to demo-out/table --format all
-Served demo-out/table/boneyard_log-a-find-20261216-201957-275026.md
-Served demo-out/table/boneyard_log-a-find-20261216-201957-275026.json
-Served demo-out/table/boneyard_log-a-find-20261216-201957-275026.csv
+$ recipe plate 20261216-210050-8dfa93 --to demo-out/table --format all
+Served demo-out/table/boneyard_log-a-find-20261216-210050-8dfa93.md
+Served demo-out/table/boneyard_log-a-find-20261216-210050-8dfa93.json
+Served demo-out/table/boneyard_log-a-find-20261216-210050-8dfa93.csv
 
 $ recipe cook boneyard.log-a-find --ingredients samples/find-002.toml
-Waiting for an AI answer on step 'catalog' (session 20261216-201957-69da38).
-1. Open kitchen/20261216-201957-69da38/prompts/catalog.md and paste it into any AI chat.
+Waiting for an AI answer on step 'catalog' (session 20261216-210050-a9f7d4).
+1. Open kitchen/20261216-210050-a9f7d4/prompts/catalog.md and paste it into any AI chat.
 2. Save the AI's reply to a file, then run:
-   recipe answer 20261216-201957-69da38 --step catalog --file <reply.md>
-Ledger head after step 'log': 3d9d339ef0c80595d5acf2044b7b925e23b6607ae94472c43697c461eb45c842  (write this down somewhere the ledger's writer can't change)
+   recipe answer 20261216-210050-a9f7d4 --step catalog --file <reply.md>
+Ledger head after step 'log': 0478225793f709ae83cd734bdb605a897a19e54f7c78b4de056dc851598c1134  (write this down somewhere the ledger's writer can't change)
 
 $ recipe ledger verify demo-out/boneyard-finds.jsonl
 OK: 2 entries, chain intact; 2 photo(s) re-checked.
-Head: 3d9d339ef0c80595d5acf2044b7b925e23b6607ae94472c43697c461eb45c842
+Head: 0478225793f709ae83cd734bdb605a897a19e54f7c78b4de056dc851598c1134
 Note: A hash chain shows edits, deletions, insertions and reordering. It cannot show that the newest entries were cut off, or that the whole file was rewritten, unless you compare against a head hash you recorded elsewhere.
 
 $ recipe ledger csv demo-out/boneyard-finds.jsonl
 seq,recorded_at,find_id,description,depth_m,layer,lat,lon,photo,photo_sha256,finder,notes,prev,hash
-1,2026-12-16T20:19:57Z,BY-DEMO-0001,"Mammoth tusk tip, hollow end, about 40 cm exposed",19.8,"frozen silt (muck), 0.5 m above gravel contact",64.84,-147.72,samples/photos/find-001-tusk.jpg,a65e477ac12c5b92a28c98c0faad2447e402eb8fbdb82befd4d6c46030dd25e1,Demo volunteer,Exposed by water cannon at the east face. Tusk cavity packed with silt; screen-wash the fill.,0000000000000000000000000000000000000000000000000000000000000000,5998f4a5137b757770284cbc8ed49499ebd94cbe8aa99f694b73983a3c59fd78
-2,2026-12-16T20:19:57Z,BY-DEMO-0002,Long-bone fragment with straight cut-like marks; unidentified,19.5072,frozen silt (muck),64.8401,-147.7203,samples/photos/find-002-bone.jpg,1fd68722876fd4b2c8456cb54a2468fba55e9b059dedb7bafca768c43edae12b,Demo volunteer,Marks could be saw cuts or modern damage; needs raking-light photos.,5998f4a5137b757770284cbc8ed49499ebd94cbe8aa99f694b73983a3c59fd78,3d9d339ef0c80595d5acf2044b7b925e23b6607ae94472c43697c461eb45c842
+1,2026-12-16T21:00:50Z,BY-DEMO-0001,"Mammoth tusk tip, hollow end, about 40 cm exposed",19.8,"frozen silt (muck), 0.5 m above gravel contact",64.84,-147.72,samples/photos/find-001-tusk.jpg,a65e477ac12c5b92a28c98c0faad2447e402eb8fbdb82befd4d6c46030dd25e1,Demo volunteer,Exposed by water cannon at the east face. Tusk cavity packed with silt; screen-wash the fill.,0000000000000000000000000000000000000000000000000000000000000000,104e36b5e94694069c1ad91c077618ba9befecc552497980630c0e7198cd0961
+2,2026-12-16T21:00:50Z,BY-DEMO-0002,Long-bone fragment with straight cut-like marks; unidentified,19.5072,frozen silt (muck),64.8401,-147.7203,samples/photos/find-002-bone.jpg,1fd68722876fd4b2c8456cb54a2468fba55e9b059dedb7bafca768c43edae12b,Demo volunteer,Marks could be saw cuts or modern damage; needs raking-light photos.,104e36b5e94694069c1ad91c077618ba9befecc552497980630c0e7198cd0961,0478225793f709ae83cd734bdb605a897a19e54f7c78b4de056dc851598c1134
 
-$ recipe pack boneyard.log-a-find --out demo-out/find-001.recipebox --dish 20261216-201957-275026 --include demo-out/boneyard-finds.jsonl
+$ recipe pack boneyard.log-a-find --out demo-out/find-001.recipebox --dish 20261216-210050-8dfa93 --include demo-out/boneyard-finds.jsonl
 Packed demo-out/find-001.recipebox (5 files, dish included: true)
-Manifest SHA-256: cc114537638f698cf07bfedeff17d7df2686cba22a90daeb30bf9bc886c093e6
-Tell the receiver this hash; they can check it with: recipe unpack demo-out/find-001.recipebox --to <folder> --expect cc114537638f698cf07bfedeff17d7df2686cba22a90daeb30bf9bc886c093e6
+Manifest SHA-256: ee73f1339ba303be3decda95a1ea85c4341d929b443b0f7acffd26d79a154c65
+Tell the receiver this hash; they can check it with: recipe unpack demo-out/find-001.recipebox --to <folder> --expect ee73f1339ba303be3decda95a1ea85c4341d929b443b0f7acffd26d79a154c65
 
-$ recipe unpack demo-out/find-001.recipebox --to demo-out/received --expect cc114537638f698cf07bfedeff17d7df2686cba22a90daeb30bf9bc886c093e6
-Verified 5 files against the manifest (SHA-256 cc114537638f698cf07bfedeff17d7df2686cba22a90daeb30bf9bc886c093e6).
+$ recipe unpack demo-out/find-001.recipebox --to demo-out/received --expect ee73f1339ba303be3decda95a1ea85c4341d929b443b0f7acffd26d79a154c65
+Verified 5 files against the manifest (SHA-256 ee73f1339ba303be3decda95a1ea85c4341d929b443b0f7acffd26d79a154c65).
 Recipe boneyard.log-a-find v0.1.0 "Log a find"; dish included: true
 Unpacked to demo-out/received
 
