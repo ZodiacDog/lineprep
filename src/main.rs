@@ -1,11 +1,11 @@
-//! `recipe` — the Recipe Box command line.
+//! `recipe` — the LinePrep command line.
 //! Created by Michael L. McKnight (ML) / ML Innovations Research Lab. Contributor: Korg (AI assistant).
 
 use anyhow::{anyhow, bail, Context, Result};
 use clap::{Parser, Subcommand};
-use recipebox::backend::{Backend, OpenAiConfig};
-use recipebox::cook::{self, Kitchen, Outcome, Session};
-use recipebox::{bundle, export, ledger, plate, recipe, utensils};
+use lineprep::backend::{Backend, OpenAiConfig};
+use lineprep::cook::{self, Kitchen, Outcome, Session};
+use lineprep::{bundle, export, ledger, plate, recipe, utensils};
 use std::collections::BTreeMap;
 use std::io::Read;
 use std::path::{Path, PathBuf};
@@ -14,7 +14,7 @@ use std::path::{Path, PathBuf};
 #[command(
     name = "recipe",
     version,
-    about = "Recipe Box: portable prompt recipes with vetted exact tools, for any AI."
+    about = "LinePrep: portable prompt recipes with vetted exact tools, for any AI."
 )]
 struct Cli {
     /// Folder holding cookbooks (default: $RECIPE_PATH or ./cookbooks)
@@ -82,7 +82,7 @@ enum Cmd {
         #[arg(long)]
         force: bool,
     },
-    /// Pack a recipe (and optionally a dish) into one shareable .recipebox file
+    /// Pack a recipe (and optionally a dish) into one shareable .lineprep file
     Pack {
         recipe: String,
         #[arg(long)]
@@ -94,7 +94,7 @@ enum Cmd {
         #[arg(long = "include")]
         include: Vec<PathBuf>,
     },
-    /// Verify and unpack a .recipebox file
+    /// Verify and unpack a .lineprep file
     Unpack {
         bundle: PathBuf,
         #[arg(long)]
@@ -434,7 +434,7 @@ fn real_main() -> Result<()> {
             println!("{}", serde_json::to_string_pretty(&utensils::run(&name, &map)?)?);
         }
         Cmd::PolicyTable => {
-            for row in recipebox::policy::table() {
+            for row in lineprep::policy::table() {
                 println!("{row}");
             }
         }

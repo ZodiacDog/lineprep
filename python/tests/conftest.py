@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 Michael L. McKnight (ML), ML Innovations Research Lab
-# Recipe Box · contributor: Korg (AI assistant)
+# LinePrep · contributor: Korg (AI assistant)
 import os
 import shutil
 import subprocess
@@ -22,11 +22,11 @@ def work(tmp_path, monkeypatch):
     for k in list(os.environ):
         if k.startswith("RECIPE_"):
             monkeypatch.delenv(k)
-    monkeypatch.setenv("RECIPEBOX_CLOCK", CLOCK)
+    monkeypatch.setenv("LINEPREP_CLOCK", CLOCK)
     monkeypatch.chdir(tmp_path)
     return tmp_path
 
 
-def cli(*args: str, module: str = "recipebox", env: dict | None = None) -> subprocess.CompletedProcess:
+def cli(*args: str, module: str = "lineprep", env: dict | None = None) -> subprocess.CompletedProcess:
     e = {**os.environ, "PYTHONPATH": str(ROOT / "python"), **(env or {})}
     return subprocess.run([sys.executable, "-m", module, *args], capture_output=True, text=True, env=e, timeout=120)

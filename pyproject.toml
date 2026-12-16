@@ -3,9 +3,9 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "recipebox"
+name = "lineprep"
 version = "1.0.0"
-description = "Recipe Box: portable, shareable prompt recipes with vetted exact tools, for any AI (Python edition)."
+description = "LinePrep: portable, shareable prompt recipes with vetted exact tools, for any AI (Python edition)."
 readme = "README.md"
 license = { text = "MIT" }
 requires-python = ">=3.10"
@@ -16,15 +16,15 @@ dependencies = ["tomli>=2; python_version < '3.11'"]
 dev = ["pytest>=8", "ruff>=0.6"]
 
 [project.scripts]
-recipe-py = "recipebox.cli:main"
-recipe-scrawl = "recipebox_scrawl.cli:main"
+recipe-py = "lineprep.cli:main"
+recipe-scrawl = "lineprep_scrawl.cli:main"
 
 [tool.setuptools]
 package-dir = { "" = "python" }
-packages = ["recipebox", "recipebox_scrawl"]
+packages = ["lineprep", "lineprep_scrawl"]
 
 [tool.setuptools.package-data]
-recipebox_scrawl = ["programs/*.scrawl"]
+lineprep_scrawl = ["programs/*.scrawl"]
 
 [tool.pytest.ini_options]
 testpaths = ["python/tests"]

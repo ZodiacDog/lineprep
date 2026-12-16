@@ -1,6 +1,6 @@
-//! End-to-end tests of the "recipe" binary (Recipe Box CLI), run from the repo root.
+//! End-to-end tests of the "recipe" binary (LinePrep CLI), run from the repo root.
 
-use recipebox::backend::mock;
+use lineprep::backend::mock;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 
@@ -172,7 +172,7 @@ fn openai_backend_against_local_mock_server() {
 fn pack_unpack_and_export_via_cli() {
     let k = tempfile::tempdir().unwrap();
     let w = tempfile::tempdir().unwrap();
-    let b = w.path().join("pg.recipebox");
+    let b = w.path().join("pg.lineprep");
     let o = recipe(
         &["pack", "boneyard.photogrammetry-plan", "--out", b.to_str().unwrap()],
         k.path(),

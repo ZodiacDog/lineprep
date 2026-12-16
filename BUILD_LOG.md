@@ -1,4 +1,4 @@
-# Recipe Box — Build Log
+# LinePrep — Build Log
 
 All times America/Chicago (CST, UTC-6).
 
@@ -35,3 +35,11 @@ All times America/Chicago (CST, UTC-6).
 - scripts/rename.py + docs/RENAMING.md: one-step rename. Tested on a copy renamed to "Recipe Card": Rust 41 tests, pytest 41, parity OK, SCRAWL check OK, no old spellings left.
 - Rust: cargo fmt --check, clippy -D warnings and 41 tests clean. Nothing pushed; no repo created.
 
+
+## 2026-12-16 16:21 (local time) - Renamed to LinePrep
+- scripts/rename.py: Recipe Box -> LinePrep, RecipeBox -> LinePrep, recipe-box -> lineprep, RECIPEBOX -> LINEPREP, recipebox -> lineprep; 58 files edited, 2 paths moved.
+
+## 2026-12-16 16:20 CST — Final name: LinePrep
+- ML picked **LinePrep** and said to make the repo. The rename above changed the display name, crate, Python packages (python/lineprep, python/lineprep_scrawl), .lineprep bundles, lineprep/1 and lineprep-bundle/1 formats, and LINEPREP_CLOCK. Recipe vocabulary unchanged.
+- Blueprint §2 corrected: the rename script had also rewritten the name of the conflicting product (RecipeBox) in the history note.
+- Rechecked: cargo fmt --check, clippy -D warnings, 41 Rust tests; ruff; 41 pytest on Python 3.10 and 3.13; SCRAWL check (800 + 400 cases, 0 mismatches); three-edition parity (69 commands, identical). Demo transcript regenerated.

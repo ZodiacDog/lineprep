@@ -1,12 +1,12 @@
 [package]
-name = "recipebox"
+name = "lineprep"
 version = "1.0.0"
 edition = "2021"
 rust-version = "1.85"
 resolver = "3"
 authors = ["Michael L. McKnight (ML) / ML Innovations Research Lab", "Korg (AI assistant, contributor)"]
 license = "MIT"
-description = "Recipe Box: portable, shareable prompt recipes with vetted exact tools (utensils), for any AI."
+description = "LinePrep: portable, shareable prompt recipes with vetted exact tools (utensils), for any AI."
 readme = "README.md"
 
 [[bin]]
@@ -14,7 +14,7 @@ name = "recipe"
 path = "src/main.rs"
 
 [lib]
-name = "recipebox"
+name = "lineprep"
 path = "src/lib.rs"
 
 [dependencies]

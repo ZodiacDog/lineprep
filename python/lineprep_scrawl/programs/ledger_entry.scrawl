@@ -1,5 +1,5 @@
 # ═══════════════════════════════════════════════════════════════
-# Recipe Box · ledger_entry.scrawl - what is wrong with one ledger line · SCRAWL (ROSETTA v1.4.0)
+# LinePrep · ledger_entry.scrawl - what is wrong with one ledger line · SCRAWL (ROSETTA v1.4.0)
 #
 # Inputs: R1 = blank line, R2 = JSON parses, R3 = required fields present,
 #         R4 = extra fields, R5 = seq is right, R6 = prev matches, R7 = hash matches,
@@ -14,7 +14,7 @@
 # when the result is not 0 (SCRAWL has no subtract or compare). R0 stays 0,
 # so 'if R0: goto L else: goto L' is an unconditional jump. R9 takes the
 # compare-and-swap results; R100 and up are scratch registers.
-# scrawl/check_scrawl.py checks this against python/recipebox/policy.py
+# scrawl/check_scrawl.py checks this against python/lineprep/policy.py
 # and src/policy.rs on every case of its domain.
 #
 # Author: Michael L. McKnight (ML) · ML Innovations Research Lab

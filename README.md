@@ -1,10 +1,8 @@
-# Recipe Box
+# LinePrep
 
 **Save the way you work with AI as a recipe. Share it. Get the same good result every time, with any AI.**
 
-> **Working name.** "Recipe Box" is the project's working name while a final name is chosen
-> (a name check found an existing recipe app and trademark called Recipe Box). The code is set up
-> so the name can be changed in one step; see [docs/RENAMING.md](docs/RENAMING.md).
+> Formerly the working name **Recipe Box**. The recipe words stay: recipes, ingredients, utensils, plating.
 
 Created by **Michael L. McKnight (ML) / ML Innovations Research Lab** · Contributor: **Korg** (AI assistant) · MIT License · v1.0.0
 
@@ -12,7 +10,7 @@ Created by **Michael L. McKnight (ML) / ML Innovations Research Lab** · Contrib
 
 ## What is it, in plain words?
 
-You know how a good recipe card lets anyone make your grandmother's pie? Recipe Box does that for
+You know how a good recipe card lets anyone make your grandmother's pie? LinePrep does that for
 work you do with AI.
 
 A **recipe** is a small folder that says:
@@ -23,8 +21,8 @@ A **recipe** is a small folder that says:
   feet to metres, a fingerprint of a file), so the AI never has to guess at arithmetic,
 - **Plating**: how the finished result (the **dish**) is served: a tidy Markdown page, JSON or a spreadsheet file.
 
-You can **share** a recipe (and even a finished dish) as one `.recipebox` file. When someone opens it,
-Recipe Box checks that nothing inside was changed on the way.
+You can **share** a recipe (and even a finished dish) as one `.lineprep` file. When someone opens it,
+LinePrep checks that nothing inside was changed on the way.
 
 It works with **any AI**: paste the prompt into ChatGPT, Grok, Gemini, Claude or any chat and paste the
 reply back; or connect any OpenAI-compatible service (OpenAI, xAI, a local Ollama or LM Studio); or
@@ -47,8 +45,8 @@ down to the byte (this is tested; see [Three editions, one result](#three-editio
 First, get the code:
 
 ~~~bash
-git clone https://github.com/ZodiacDog/<repo-name>.git
-cd <repo-name>
+git clone https://github.com/ZodiacDog/lineprep.git
+cd lineprep
 ~~~
 
 ### Python (easiest)
@@ -163,9 +161,9 @@ The key is read from the environment and is never written to the kitchen or the 
 ### Share a recipe (and a dish)
 
 ~~~bash
-recipe pack boneyard.log-a-find --out find.recipebox --dish <session> --include demo-out/boneyard-finds.jsonl
+recipe pack boneyard.log-a-find --out find.lineprep --dish <session> --include demo-out/boneyard-finds.jsonl
 #   prints the manifest SHA-256: send it to the receiver separately
-recipe unpack find.recipebox --to received/ --expect <manifest sha256>
+recipe unpack find.lineprep --to received/ --expect <manifest sha256>
 ~~~
 
 Unpacking checks every file's fingerprint (SHA-256) and size, refuses unlisted files, absolute paths,
@@ -195,7 +193,7 @@ example): that's what catches someone cutting off the newest entries or rewritin
 
 ## Writing a recipe
 
-A recipe is a folder with `recipe.toml` (format `recipebox/1`) and Markdown prompt files in
+A recipe is a folder with `recipe.toml` (format `lineprep/1`) and Markdown prompt files in
 `steps/`. Start by copying a folder under `cookbooks/boneyard/`. `recipe validate` catches unknown
 utensils, references to steps that haven't run yet, AI output fed into a utensil, and prompt paths
 outside the folder. The full format is in [DESIGN_BLUEPRINT.md](DESIGN_BLUEPRINT.md), §4.
@@ -207,13 +205,13 @@ outside the folder. The full format is in [DESIGN_BLUEPRINT.md](DESIGN_BLUEPRINT
 | Edition | Folder | Command | What runs where |
 |---|---|---|---|
 | Rust | `src/` | `recipe` | everything in Rust |
-| Python | `python/recipebox/` | `recipe-py` | everything in Python (standard library only, plus `tomli` on 3.10) |
-| SCRAWL | `python/recipebox_scrawl/` | `recipe-scrawl` | every decision on the SCRAWL VM; the Python host does text, files, ZIP, HTTP and EXIF |
+| Python | `python/lineprep/` | `recipe-py` | everything in Python (standard library only, plus `tomli` on 3.10) |
+| SCRAWL | `python/lineprep_scrawl/` | `recipe-scrawl` | every decision on the SCRAWL VM; the Python host does text, files, ZIP, HTTP and EXIF |
 
 The engine's decisions (what to do with each step, whether a `{{reference}}` is allowed, what's
 wrong with a log line, whether a bundle entry or a whole bundle may be unpacked) are five small
-policies written three times: `src/policy.rs`, `python/recipebox/policy.py` and five SCRAWL programs
-in `python/recipebox_scrawl/programs/`.
+policies written three times: `src/policy.rs`, `python/lineprep/policy.py` and five SCRAWL programs
+in `python/lineprep_scrawl/programs/`.
 
 How it's checked (and run in CI):
 

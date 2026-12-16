@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 Michael L. McKnight (ML), ML Innovations Research Lab
-# Recipe Box · contributor: Korg (AI assistant)
-"""Recipe Box decision policies (identical to rust/src/policy.rs and scrawl/*.scrawl).
+# LinePrep · contributor: Korg (AI assistant)
+"""LinePrep decision policies (identical to rust/src/policy.rs and scrawl/*.scrawl).
 
 The engine asks a Policy object for every decision. The default Policy computes them in Python;
 the SCRAWL edition substitutes one that runs the SCRAWL programs on the rosetta VM.

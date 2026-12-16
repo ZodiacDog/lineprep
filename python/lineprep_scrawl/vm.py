@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 Michael L. McKnight (ML), ML Innovations Research Lab
-# Recipe Box · contributor: Korg (AI assistant)
-"""Run Recipe Box's SCRAWL decision programs on the rosetta 1.4.0 VM.
+# LinePrep · contributor: Korg (AI assistant)
+"""Run LinePrep's SCRAWL decision programs on the rosetta 1.4.0 VM.
 
 The host writes each call's inputs into the program's '# @inputs-begin' block as compare-and-swap
 lines (SCRAWL has no immediate load), runs 'rosetta run', and reads the 'yielded: [...]' line.
@@ -18,7 +18,7 @@ from pathlib import Path
 
 PROGRAM_DIR = Path(__file__).resolve().parent / "programs"
 
-# program -> input registers, in the argument order of python/recipebox/policy.py
+# program -> input registers, in the argument order of python/lineprep/policy.py
 PROGRAMS: dict[str, list[str]] = {
     "step_action.scrawl": ["R1", "R2", "R3"],
     "ref_check.scrawl": ["R1", "R2", "R3", "R4"],

@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 Michael L. McKnight (ML), ML Innovations Research Lab
-# Recipe Box · contributor: Korg (AI assistant)
-"""Recipe Box, SCRAWL edition.
+# LinePrep · contributor: Korg (AI assistant)
+"""LinePrep, SCRAWL edition.
 
 Every decision the engine makes (what to do with a step, whether a {{reference}} is allowed, what is
 wrong with a ledger line, whether a ZIP entry or a whole bundle may be unpacked) is made by SCRAWL

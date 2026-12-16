@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thanks for trying Recipe Box! Anything helps, even one line. Please don't paste API keys or private data.
+        Thanks for trying LinePrep! Anything helps, even one line. Please don't paste API keys or private data.
   - type: dropdown
     id: edition
     attributes:

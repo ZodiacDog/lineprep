@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 Michael L. McKnight (ML), ML Innovations Research Lab
-# Recipe Box · contributor: Korg (AI assistant)
+# LinePrep · contributor: Korg (AI assistant)
 """Template references: {{ingredients.x}}, {{files.x.sha256}}, {{steps.y}}, {{steps.y.field}}."""
 
 from __future__ import annotations

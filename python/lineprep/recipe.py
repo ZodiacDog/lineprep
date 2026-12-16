@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 Michael L. McKnight (ML), ML Innovations Research Lab
-# Recipe Box · contributor: Korg (AI assistant)
-"""The recipebox/1 recipe format: loading and validation (same rules and messages as the Rust edition)."""
+# LinePrep · contributor: Korg (AI assistant)
+"""The lineprep/1 recipe format: loading and validation (same rules and messages as the Rust edition)."""
 
 from __future__ import annotations
 
@@ -21,7 +21,7 @@ from .policy import DEFAULT, Policy
 from .template import find_refs
 from .util import dbg_list
 
-FORMAT = "recipebox/1"
+FORMAT = "lineprep/1"
 KINDS = ("shortcut", "procedure", "program")
 INGREDIENT_KINDS = ("text", "number", "file", "choice")
 PLATE_FORMATS = ("markdown", "json", "csv")

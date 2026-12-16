@@ -1,11 +1,11 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 Michael L. McKnight (ML), ML Innovations Research Lab
-# Recipe Box · contributor: Korg (AI assistant)
+# LinePrep · contributor: Korg (AI assistant)
 import json
 import zipfile
 
 from conftest import cli
-from recipebox.mock_server import MockServer, completion
+from lineprep.mock_server import MockServer, completion
 
 
 def sid(out: str) -> str:
@@ -42,22 +42,22 @@ def test_same_session_twice_is_refused(work):
 
 
 def test_pack_unpack_expect_and_tamper(work):
-    p = cli("pack", "boneyard.photogrammetry-plan", "--out", "b.recipebox")
+    p = cli("pack", "boneyard.photogrammetry-plan", "--out", "b.lineprep")
     h = p.stdout.split("Manifest SHA-256: ")[1].split()[0]
-    assert cli("unpack", "b.recipebox", "--to", "r", "--expect", h).returncode == 0
-    bad = cli("unpack", "b.recipebox", "--to", "r2", "--expect", "0" * 64)
+    assert cli("unpack", "b.lineprep", "--to", "r", "--expect", h).returncode == 0
+    bad = cli("unpack", "b.lineprep", "--to", "r2", "--expect", "0" * 64)
     assert bad.returncode == 2 and "not the bundle you were sent" in bad.stderr
-    with zipfile.ZipFile(work / "b.recipebox") as z:
+    with zipfile.ZipFile(work / "b.lineprep") as z:
         items = [(i.filename, z.read(i)) for i in z.infolist()]
-    with zipfile.ZipFile(work / "t.recipebox", "w") as z:
+    with zipfile.ZipFile(work / "t.lineprep", "w") as z:
         for n, d in items:
             z.writestr(n, d.replace(b"photo", b"PHOTO") if n == "recipe/recipe.toml" else d)
-    t = cli("unpack", "t.recipebox", "--to", "r3")
+    t = cli("unpack", "t.lineprep", "--to", "r3")
     assert t.returncode == 2 and "SHA-256 does not match" in t.stderr
-    with zipfile.ZipFile(work / "s.recipebox", "w") as z:
+    with zipfile.ZipFile(work / "s.lineprep", "w") as z:
         for n, d in items + [("../evil", b"x")]:
             z.writestr(n, d)
-    assert "unsafe path" in cli("unpack", "s.recipebox", "--to", "r4").stderr
+    assert "unsafe path" in cli("unpack", "s.lineprep", "--to", "r4").stderr
     assert not (work / "evil").exists()
 
 

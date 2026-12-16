@@ -1,12 +1,12 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 Michael L. McKnight (ML), ML Innovations Research Lab
-# Recipe Box · contributor: Korg (AI assistant)
+# LinePrep · contributor: Korg (AI assistant)
 import json
 import math
 
 import pytest
-from recipebox import RecipeError, jsonfmt, policy, util
-from recipebox.template import defang, find_refs, render_plain, render_prompt
+from lineprep import RecipeError, jsonfmt, policy, util
+from lineprep.template import defang, find_refs, render_plain, render_prompt
 
 
 @pytest.mark.parametrize(
@@ -46,10 +46,10 @@ def test_trim_uses_unicode_whitespace():
 
 
 def test_fixed_clock(monkeypatch):
-    monkeypatch.setenv("RECIPEBOX_CLOCK", "2026-01-02T03:04:05Z")
+    monkeypatch.setenv("LINEPREP_CLOCK", "2026-01-02T03:04:05Z")
     assert util.now_utc().startswith("2026-01-02T03:04:05")
     # like the Rust edition, an unparsable value is ignored and the real clock is used
-    monkeypatch.setenv("RECIPEBOX_CLOCK", "not a time")
+    monkeypatch.setenv("LINEPREP_CLOCK", "not a time")
     assert util.fixed_clock() is None and util.now_utc().endswith("Z")
 
 

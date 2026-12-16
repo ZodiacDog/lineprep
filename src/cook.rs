@@ -12,8 +12,8 @@ use serde_json::{json, Map, Value};
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
-pub const SESSION_FORMAT: &str = "recipebox-session/1";
-pub const DISH_FORMAT: &str = "recipebox-dish/1";
+pub const SESSION_FORMAT: &str = "lineprep-session/1";
+pub const DISH_FORMAT: &str = "lineprep-dish/1";
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Session {

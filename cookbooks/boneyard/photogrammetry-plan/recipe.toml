@@ -1,4 +1,4 @@
-format = "recipebox/1"
+format = "lineprep/1"
 id = "boneyard.photogrammetry-plan"
 name = "Photogrammetry capture plan"
 version = "0.1.0"

@@ -1,4 +1,4 @@
-//! Share bundles (recipebox-bundle/1): a ZIP holding MANIFEST.json, the recipe, and
+//! Share bundles (lineprep-bundle/1): a ZIP holding MANIFEST.json, the recipe, and
 //! optionally the dish, with every file's SHA-256 checked on unpack.
 
 use crate::policy;
@@ -10,7 +10,7 @@ use std::collections::BTreeMap;
 use std::io::{Read, Write};
 use std::path::{Component, Path, PathBuf};
 
-pub const BUNDLE_FORMAT: &str = "recipebox-bundle/1";
+pub const BUNDLE_FORMAT: &str = "lineprep-bundle/1";
 const MAX_FILE: u64 = 256 * 1024 * 1024;
 const MAX_TOTAL: u64 = 1024 * 1024 * 1024;
 
@@ -144,7 +144,7 @@ pub struct UnpackReport {
 /// Verify a bundle completely, then write it. Nothing is written unless every check passes.
 pub fn unpack(bundle: &Path, to: &Path, expect: Option<&str>, force: bool) -> Result<UnpackReport> {
     let f = std::fs::File::open(bundle).with_context(|| format!("cannot open {}", bundle.display()))?;
-    let mut za = zip::ZipArchive::new(f).context("not a valid .recipebox (ZIP) file")?;
+    let mut za = zip::ZipArchive::new(f).context("not a valid .lineprep (ZIP) file")?;
     let mbytes = {
         let mut m = za.by_name("MANIFEST.json").context("bundle has no MANIFEST.json")?;
         let mut b = Vec::new();
@@ -291,7 +291,7 @@ mod tests {
     fn pack_unpack_round_trip_and_pin() {
         let d = tempfile::tempdir().unwrap();
         let lr = boneyard_recipe();
-        let out = d.path().join("x.recipebox");
+        let out = d.path().join("x.lineprep");
         let (m, h) = pack(
             &PackInput {
                 recipe: &lr,
@@ -315,7 +315,7 @@ mod tests {
     fn tampered_file_is_detected_and_nothing_written() {
         let d = tempfile::tempdir().unwrap();
         let lr = boneyard_recipe();
-        let out = d.path().join("x.recipebox");
+        let out = d.path().join("x.lineprep");
         pack(
             &PackInput {
                 recipe: &lr,
@@ -325,7 +325,7 @@ mod tests {
             &out,
         )
         .unwrap();
-        let bad = d.path().join("bad.recipebox");
+        let bad = d.path().join("bad.lineprep");
         rewrite(&out, &bad, |n, mut b| {
             if n == "recipe/recipe.toml" {
                 b.extend_from_slice(b"\n# sneaky edit\n");
@@ -341,7 +341,7 @@ mod tests {
     fn extra_files_and_zip_slip_are_rejected() {
         let d = tempfile::tempdir().unwrap();
         let lr = boneyard_recipe();
-        let out = d.path().join("x.recipebox");
+        let out = d.path().join("x.lineprep");
         pack(
             &PackInput {
                 recipe: &lr,
@@ -351,7 +351,7 @@ mod tests {
             &out,
         )
         .unwrap();
-        let extra = d.path().join("extra.recipebox");
+        let extra = d.path().join("extra.lineprep");
         rewrite(&out, &extra, |n, b| Some((n.to_string(), b)));
         // add an unlisted file
         {
@@ -364,7 +364,7 @@ mod tests {
         }
         let e = unpack(&extra, &d.path().join("u"), None, false).unwrap_err().to_string();
         assert!(e.contains("not in its manifest"), "{e}");
-        let slip = d.path().join("slip.recipebox");
+        let slip = d.path().join("slip.lineprep");
         rewrite(&out, &slip, |n, b| {
             Some((
                 if n == "recipe/recipe.toml" {

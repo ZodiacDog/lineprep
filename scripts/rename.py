@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 Michael L. McKnight (ML), ML Innovations Research Lab
-# Recipe Box · contributor: Korg (AI assistant)
+# LinePrep · contributor: Korg (AI assistant)
 """Rename the project in one step (dry run unless --apply).
 
   python3 scripts/rename.py --name "Recipe Card" [--apply]

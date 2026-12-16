@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 Michael L. McKnight (ML), ML Innovations Research Lab
-# Recipe Box · contributor: Korg (AI assistant)
+# LinePrep · contributor: Korg (AI assistant)
 """The cook engine: runs a recipe's steps in order inside a kitchen session (same behaviour as the Rust edition)."""
 
 from __future__ import annotations
@@ -21,8 +21,8 @@ from .recipe import LoadedRecipe
 from .template import FENCE_RULE
 from .util import canonical_json, fixed_clock, now_utc, parse_rfc3339, sha256_file, sha256_hex, trim
 
-SESSION_FORMAT = "recipebox-session/1"
-DISH_FORMAT = "recipebox-dish/1"
+SESSION_FORMAT = "lineprep-session/1"
+DISH_FORMAT = "lineprep-dish/1"
 
 
 def _sorted(v: Any) -> Any:

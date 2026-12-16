@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 Michael L. McKnight (ML), ML Innovations Research Lab
-# Recipe Box · contributor: Korg (AI assistant)
-"""Compile, round-trip and run Recipe Box's SCRAWL decision programs on the real rosetta 1.4.0 VM.
+# LinePrep · contributor: Korg (AI assistant)
+"""Compile, round-trip and run LinePrep's SCRAWL decision programs on the real rosetta 1.4.0 VM.
 
   python3 scrawl/check_scrawl.py [--rust target/debug/recipe] [--write-frames] [--json]
 
@@ -10,7 +10,7 @@
    (bytes must be identical), the committed frame must match, and the sample inputs in the file must
    give the yields its header documents.
 2. All 800 cases of the five policies' domains run on the VM and are compared with
-   python/recipebox/policy.py and (with --rust) with 'recipe policy-table' from the Rust edition.
+   python/lineprep/policy.py and (with --rust) with 'recipe policy-table' from the Rust edition.
 3. 400 extra out-of-range cases (e.g. kind 255, photo 3, flags set to 2) are compared with Python,
    so the programs fail the same way the other editions do outside the normal inputs.
 Exits 1 on any mismatch, 2 if rosetta is missing.
@@ -33,8 +33,8 @@ from typing import Any
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "python"))
 
-from recipebox import policy as P  # noqa: E402
-from recipebox_scrawl.vm import PROGRAM_DIR, PROGRAMS, VM, RosettaMissingError, run, yielded  # noqa: E402
+from lineprep import policy as P  # noqa: E402
+from lineprep_scrawl.vm import PROGRAM_DIR, PROGRAMS, VM, RosettaMissingError, run, yielded  # noqa: E402
 
 
 def documented_sample(src: str) -> list[int]:

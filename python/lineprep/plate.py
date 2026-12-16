@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 Michael L. McKnight (ML), ML Innovations Research Lab
-# Recipe Box · contributor: Korg (AI assistant)
+# LinePrep · contributor: Korg (AI assistant)
 """Plating: serve a dish as Markdown, JSON or CSV (byte-identical to the Rust edition)."""
 
 from __future__ import annotations

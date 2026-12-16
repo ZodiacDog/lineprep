@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 Michael L. McKnight (ML), ML Innovations Research Lab
-# Recipe Box · contributor: Korg (AI assistant)
+# LinePrep · contributor: Korg (AI assistant)
 """The fixed, vetted set of built-in utensils (same names, arguments and results as the Rust edition).
 
 There is deliberately no utensil that runs scripts, shells, or code supplied by a recipe.

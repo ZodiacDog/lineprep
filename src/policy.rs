@@ -1,4 +1,4 @@
-//! Recipe Box decision policies.
+//! LinePrep decision policies.
 //!
 //! Every yes/no decision the engine makes is a small function of small integers, so the same
 //! decisions can be made identically by the Rust, Python and SCRAWL editions. The SCRAWL edition

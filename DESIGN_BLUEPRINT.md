@@ -1,18 +1,18 @@
-# Recipe Box — Design Blueprint
+# LinePrep — Design Blueprint
 
 **Status:** v1.0.0 (Rust, Python and SCRAWL editions), 2026-12-16 (America/Chicago)
 **Creator:** Michael L. McKnight (ML) / ML Innovations Research Lab
 **Contributor:** Korg (AI assistant)
-**Name:** Recipe Box (working name; chosen by ML on 2026-12-16, on hold after the v1 name check found a live trademark; see §2)
-**First prototype language:** Rust (Python and SCRAWL ports follow, see §12)
+**Name:** LinePrep (final, chosen by ML on 2026-12-16 at 4:20 PM CT; formerly the working name Recipe Box; see §2)
+**Languages:** Rust, Python and SCRAWL (rosetta 1.4.0)
 
 ---
 
 ## 1. Vision
 
-AI now writes most code, and AI runs on prompts. So the reusable unit of work is shifting from "a program" to "a set of instructions plus a few exact tools". Recipe Box packages that unit as a **recipe**:
+AI now writes most code, and AI runs on prompts. So the reusable unit of work is shifting from "a program" to "a set of instructions plus a few exact tools". LinePrep packages that unit as a **recipe**:
 
-| Kitchen word | What it is in Recipe Box |
+| Kitchen word | What it is in LinePrep |
 |---|---|
 | **Ingredients** | The inputs: photos, readings, notes, numbers, files. Declared and typed up front. |
 | **Steps** | The prompts, written in Markdown, run in order. |
@@ -31,33 +31,40 @@ Design goals, in priority order:
 4. **Human-readable.** A recipe is a folder of TOML and Markdown you can read and edit in Notepad.
 5. **Shareable and verifiable.** Bundles carry hashes; tampering is detected on unpack.
 
-## 2. Name — decided: **Recipe Box**
+## 2. Name — decided: **LinePrep**
 
-**Decision (2026-12-16):** ML chose **Recipe Box** as the final name. It is used everywhere: README, CLI help, crate description, and this blueprint. The command-line binary is `recipe` and the Rust crate is `recipebox`.
+**Working name:** Recipe Box (2026-12-16, earlier the same day).
+
+**Decision (2026-12-16, 4:20 PM CT):** ML chose **LinePrep** as the final name. It is used everywhere: README, CLI help, crate description, and this blueprint. The command-line binary is `recipe` and the Rust crate is `lineprep`.
 
 Options that were considered, for the record:
 
 | Name | Why it was considered | Note |
 |---|---|---|
-| **Recipe Box** (chosen) | Plain, warm, says exactly what it is | Generic word, so pair it with "ML Innovations" when searching |
+| Recipe Box (first choice) | Plain, warm, says exactly what it is | Dropped: an established RecipeBox app and a live THE RECIPE BOX trademark (see the update below) |
+| **LinePrep** (chosen) | Kitchen "line prep": getting everything ready before service, which fits preparing recipes for AI | Vetted 2026-12-16: no trademark hits; packages and ZodiacDog slug free |
 | Prompt Pantry | Alliterative; the pantry holds ingredients and recipes | |
 | Plated | Output-first: your work, served | Common word, may collide with food brands |
 | Sous (as in sous-chef) | The AI is your sous-chef | Short names are often taken on package registries |
 | Mise (mise en place) | "Everything in its place" | Collides with the popular `mise` developer tool |
 
-Name availability on GitHub, crates.io, PyPI and npm has not been checked yet; do that before publishing.
 
 
 > **Update 2026-12-16 (v1 release check): name on hold.** Before publishing, a name check found an
 > established product called RecipeBox (RecipeBox LLC / eMeals: recipebox.com, App Store 4.7 stars with
 > 14K ratings, plus a live RecipeBox MCP server / ChatGPT app) and a live USPTO registration, THE RECIPE BOX
 > (serial 86733482, Reg. 5080405, class 9, recipe-management software). PyPI and npm "recipe-box" are also
-> taken. Publishing is held until ML picks a replacement; "Recipe Box" stays as the working name, and
-> scripts/rename.py changes every spelling in one step (docs/RENAMING.md).
+> taken. Publishing was held until ML picked a replacement.
+>
+> **Update 2026-12-16, 4:20 PM CT: final name LinePrep.** After vetting several candidates, ML picked
+> **LinePrep**. The vetting found no USPTO hits for LINEPREP or LINE PREP, the ZodiacDog/lineprep slug and
+> the lineprep package names free, lineprep.dev/.io/.ai/.app unregistered, and no restaurant, kitchen or AI
+> product with the name. lineprep.com is registered (parked), and Tracelyx has an image-preparation tool
+> called LinePrep. The recipe vocabulary (recipes, utensils, cookbooks, plating) stays as it is.
 
-## 3. Landscape: what already exists, and how Recipe Box differs
+## 3. Landscape: what already exists, and how LinePrep differs
 
-| System | What it is | Portable file? | Runs code? | How Recipe Box interoperates |
+| System | What it is | Portable file? | Runs code? | How LinePrep interoperates |
 |---|---|---|---|---|
 | **Agent Skills / SKILL.md** (Anthropic, Oct 2025; open spec at agentskills.io) | A folder with `SKILL.md` (YAML frontmatter `name` ≤64 chars lowercase-hyphen, `description` ≤1024 chars) plus optional `scripts/`, `references/`, `assets/` | Yes (folder) | Yes: bundled scripts are executed by the agent | `recipe export --to skill` writes a spec-conformant skill folder. Utensil steps become exact instructions; no scripts are bundled, so nothing executes. |
 | **Custom GPTs** (OpenAI, Nov 2023) | Instructions + knowledge files + "actions" (OpenAPI calls) inside ChatGPT | No; lives in ChatGPT, shared by link/store | Via actions and Code Interpreter | `recipe export --to prompt` produces text to paste as a GPT's instructions. |
@@ -66,7 +73,7 @@ Name availability on GitHub, crates.io, PyPI and npm has not been checked yet; d
 | **MCP** (Model Context Protocol, Anthropic, Nov 2024) | A protocol: servers expose tools, resources and **prompts** to AI clients | It is a wire protocol, not a file | Server code runs | Roadmap: `recipe serve --mcp` exposes recipes as MCP prompts and utensils as MCP tools. |
 | **AGENTS.md** and similar | Repo-level plain-Markdown guidance for coding agents | Yes | No | Plain-prompt export works here too. |
 
-**What Recipe Box adds that none of these combine:**
+**What LinePrep adds that none of these combine:**
 
 - **Typed ingredients** declared up front, so a recipe can check its inputs before an AI sees them.
 - **Utensils with exact, tested results,** with a fixed vetted set instead of arbitrary scripts.
@@ -74,9 +81,9 @@ Name availability on GitHub, crates.io, PyPI and npm has not been checked yet; d
 - **Share bundles** with a SHA-256 manifest verified on unpack.
 - **Manual mode** that works with any AI on earth, including ones with no API, by copy and paste.
 
-Honest framing: Agent Skills is the closest relative, and its momentum is real. Recipe Box should **export to it**, not fight it.
+Honest framing: Agent Skills is the closest relative, and its momentum is real. LinePrep should **export to it**, not fight it.
 
-## 4. Recipe file format — `recipebox/1`
+## 4. Recipe file format — `lineprep/1`
 
 A recipe is a folder:
 
@@ -93,7 +100,7 @@ A **cookbook** is a folder of recipes plus `cookbook.toml` (title, summary, auth
 ### 4.1 `recipe.toml`
 
 ```toml
-format  = "recipebox/1"          # format version; readers reject unknown majors
+format  = "lineprep/1"          # format version; readers reject unknown majors
 id      = "boneyard.log-a-find"  # dotted, lowercase: cookbook.recipe
 name    = "Log a find"
 version = "0.1.0"                # the recipe's own semver
@@ -138,7 +145,7 @@ Prompt bodies and utensil arguments use `{{ingredients.X}}`, `{{steps.Y}}` and `
 
 ### 4.3 Versioning
 
-`format = "recipebox/1"`: readers accept `recipebox/1` and refuse anything else with a clear message. Additive fields keep `/1`; breaking changes bump to `/2` with a migration note. Each recipe also carries its own `version`, recorded in every dish.
+`format = "lineprep/1"`: readers accept `lineprep/1` and refuse anything else with a clear message. Additive fields keep `/1`; breaking changes bump to `/2` with a migration note. Each recipe also carries its own `version`, recorded in every dish.
 
 ## 5. Architecture
 
@@ -183,9 +190,9 @@ Borrowed from KEYSTONE13's idea (ML's tamper-evident log), simplified to plain S
 - **Detected:** any edited field, a deleted or inserted entry, reordering, a photo file changed after logging.
 - **Not detected from the file alone:** someone deleting the *last* entries, or rewriting the whole chain from scratch (there is no secret key). Fix: write down or publish the **head hash** (printed after every append) somewhere the writer can't change: a text to the landowner, an email, a printed log sheet. That's the same "outside anchor" lesson KEYSTONE13 documents. KEYSTONE13's HMAC chain is the upgrade path when a keyed chain is wanted.
 
-## 7. Share bundles — `recipebox-bundle/1`
+## 7. Share bundles — `lineprep-bundle/1`
 
-- One `.recipebox` file = a standard ZIP (any OS can open it).
+- One `.lineprep` file = a standard ZIP (any OS can open it).
 - `MANIFEST.json` at the root: format, created-at, recipe id + version, `includes_dish`, and `files: [{path, sha256, bytes}]`.
 - Contents: `recipe/…` (the recipe folder), and optionally `dish/…` (the plated dish plus any ledger).
 - **Unpack verifies** every file's hash and size, refuses files not listed in the manifest, refuses absolute paths, `..` and symlinks (zip-slip), and refuses to overwrite unless `--force`. The manifest's own SHA-256 is printed so a sender can read it to the receiver; `--expect <hash>` pins it.
@@ -244,8 +251,8 @@ recipe cook      <recipe> --set k=v ... [--backend manual|openai] [--kitchen DIR
 recipe answer    <session> --step ID [--file F | stdin]
 recipe resume    <session>
 recipe plate     <session> --to DIR [--format markdown|json|csv]
-recipe pack      <recipe> --out FILE.recipebox [--dish <session>]
-recipe unpack    FILE.recipebox --to DIR [--expect HASH] [--force]
+recipe pack      <recipe> --out FILE.lineprep [--dish <session>]
+recipe unpack    FILE.lineprep --to DIR [--expect HASH] [--force]
 recipe export    <recipe> --to skill|prompt|cursor --out PATH
 recipe ledger    verify|show|csv <ledger.jsonl> [--photos-root DIR]
 recipe utensils

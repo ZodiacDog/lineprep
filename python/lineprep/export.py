@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 Michael L. McKnight (ML), ML Innovations Research Lab
-# Recipe Box · contributor: Korg (AI assistant)
+# LinePrep · contributor: Korg (AI assistant)
 """Export a recipe for other AI systems: Agent Skills (SKILL.md), a plain prompt file, or a Cursor rule."""
 
 from __future__ import annotations
@@ -96,7 +96,7 @@ def instructions(lr: LoadedRecipe) -> str:
         m += f"### {n + 1}. {s.display_title()}\n\n"
         u = utensils.spec(s.utensil) if s.utensil is not None else None
         if u is not None:
-            m += f"**Exact step** (Recipe Box utensil {BQ}{u.name}{BQ}): {u.summary}\n\n"
+            m += f"**Exact step** (LinePrep utensil {BQ}{u.name}{BQ}): {u.summary}\n\n"
             for k in sorted(s.with_):
                 m += f"- {k}: {_humanize(lr, s.with_[k])}\n"
             m += (
@@ -107,7 +107,7 @@ def instructions(lr: LoadedRecipe) -> str:
             m += trim(_humanize(lr, lr.prompts[s.id])) + "\n\n"
     formats = ", ".join(r.plating.formats) if r.plating.formats else "markdown"
     m += f'## Plating\n\nPresent the result as "{lr.title()}" in one of: {formats}.\n\n'
-    m += f"---\nExported from Recipe Box recipe {BQ}{r.id}{BQ} v{r.version}. Authors: {'; '.join(r.authors)}.\n"
+    m += f"---\nExported from LinePrep recipe {BQ}{r.id}{BQ} v{r.version}. Authors: {'; '.join(r.authors)}.\n"
     return m
 
 
@@ -133,7 +133,7 @@ def export(lr: LoadedRecipe, target: str, out: str, force: bool) -> str:
         if r.license is not None:
             fm += f"license: {yaml_str(r.license)}\n"
         fm += (
-            f"metadata:\n  source: {yaml_str('Recipe Box')}\n  recipe-id: {yaml_str(r.id)}\n  recipe-version: "
+            f"metadata:\n  source: {yaml_str('LinePrep')}\n  recipe-id: {yaml_str(r.id)}\n  recipe-version: "
             f"{yaml_str(r.version)}\n  authors: {yaml_str('; '.join(r.authors))}\n---\n\n"
         )
         os.makedirs(os.path.join(d, "references"), exist_ok=True)

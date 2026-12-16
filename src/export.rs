@@ -45,7 +45,7 @@ pub fn yaml_str(s: &str) -> String {
     o
 }
 
-/// Replace {{refs}} with readable placeholders for an AI that has no Recipe Box engine.
+/// Replace {{refs}} with readable placeholders for an AI that has no LinePrep engine.
 fn humanize(lr: &LoadedRecipe, text: &str) -> String {
     let Ok(refs) = find_refs(text) else { return text.to_string() };
     let mut out = String::new();
@@ -109,7 +109,7 @@ pub fn instructions(lr: &LoadedRecipe) -> String {
     for (n, s) in r.steps.iter().enumerate() {
         m.push_str(&format!("### {}. {}\n\n", n + 1, s.display_title()));
         if let Some(u) = s.utensil.as_deref().and_then(utensils::spec) {
-            m.push_str(&format!("**Exact step** (Recipe Box utensil `{}`): {}\n\n", u.name, u.summary));
+            m.push_str(&format!("**Exact step** (LinePrep utensil `{}`): {}\n\n", u.name, u.summary));
             for (k, v) in &s.with {
                 m.push_str(&format!("- {k}: {}\n", humanize(lr, v)));
             }
@@ -129,7 +129,7 @@ pub fn instructions(lr: &LoadedRecipe) -> String {
         lr.title()
     ));
     m.push_str(&format!(
-        "---\nExported from Recipe Box recipe `{}` v{}. Authors: {}.\n",
+        "---\nExported from LinePrep recipe `{}` v{}. Authors: {}.\n",
         r.id,
         r.version,
         r.authors.join("; ")
@@ -162,7 +162,7 @@ pub fn export(lr: &LoadedRecipe, target: &str, out: &Path, force: bool) -> Resul
             }
             fm.push_str(&format!(
                 "metadata:\n  source: {}\n  recipe-id: {}\n  recipe-version: {}\n  authors: {}\n---\n\n",
-                yaml_str("Recipe Box"),
+                yaml_str("LinePrep"),
                 yaml_str(&r.id),
                 yaml_str(&r.version),
                 yaml_str(&r.authors.join("; "))

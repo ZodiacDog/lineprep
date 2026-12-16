@@ -1,4 +1,4 @@
-format = "recipebox/1"
+format = "lineprep/1"
 id = "boneyard.log-a-find"
 name = "Log a find"
 version = "0.1.0"

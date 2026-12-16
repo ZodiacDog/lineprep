@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 Michael L. McKnight (ML), ML Innovations Research Lab
-# Recipe Box · contributor: Korg (AI assistant)
+# LinePrep · contributor: Korg (AI assistant)
 """A tiny local OpenAI-compatible server for tests and offline demos. It never calls a real AI.
 
-python -m recipebox.mock_server --port 8765 --reply "text"   (answers every chat request with that text)
+python -m lineprep.mock_server --port 8765 --reply "text"   (answers every chat request with that text)
 """
 
 from __future__ import annotations

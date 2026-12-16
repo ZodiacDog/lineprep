@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 Michael L. McKnight (ML), ML Innovations Research Lab
-# Recipe Box · contributor: Korg (AI assistant)
+# LinePrep · contributor: Korg (AI assistant)
 """Shared helpers: hashing, time, Rust-compatible rounding and trimming."""
 
 from __future__ import annotations
@@ -65,7 +65,7 @@ def parse_rfc3339(t: str) -> datetime | None:
 
 
 def fixed_clock() -> str | None:
-    t = os.environ.get("RECIPEBOX_CLOCK")
+    t = os.environ.get("LINEPREP_CLOCK")
     if t and parse_rfc3339(t):
         return t
     return None

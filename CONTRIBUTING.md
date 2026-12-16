@@ -1,4 +1,4 @@
-# Contributing to Recipe Box
+# Contributing to LinePrep
 
 Thanks for helping. You don't need to be a programmer to contribute.
 
@@ -13,8 +13,8 @@ Thanks for helping. You don't need to be a programmer to contribute.
 
 ## Rules for code changes
 
-- **Three editions, one behaviour.** Rust (`src/`), Python (`python/recipebox/`) and SCRAWL
-  (`python/recipebox_scrawl/`) must stay byte-for-byte identical in output. If you change behaviour,
+- **Three editions, one behaviour.** Rust (`src/`), Python (`python/lineprep/`) and SCRAWL
+  (`python/lineprep_scrawl/`) must stay byte-for-byte identical in output. If you change behaviour,
   change all three (the SCRAWL programs only if a decision policy changes), then run
   `python scripts/parity.py`. CI runs it too.
 - **Utensils are vetted code.** A new utensil needs tests in Rust and Python, an entry in both catalogs,

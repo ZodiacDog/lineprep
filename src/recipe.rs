@@ -1,4 +1,4 @@
-//! The recipebox/1 recipe format: loading and validation.
+//! The lineprep/1 recipe format: loading and validation.
 
 use crate::policy;
 use crate::template::find_refs;
@@ -8,7 +8,7 @@ use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Component, Path, PathBuf};
 
-pub const FORMAT: &str = "recipebox/1";
+pub const FORMAT: &str = "lineprep/1";
 pub const KINDS: &[&str] = &["shortcut", "procedure", "program"];
 pub const INGREDIENT_KINDS: &[&str] = &["text", "number", "file", "choice"];
 pub const PLATE_FORMATS: &[&str] = &["markdown", "json", "csv"];
@@ -418,7 +418,7 @@ mod tests {
     }
 
     const GOOD: &str = r#"
-format = "recipebox/1"
+format = "lineprep/1"
 id = "test.hash-it"
 name = "Hash it"
 version = "0.1.0"
@@ -481,11 +481,11 @@ with = { path = "{{steps.describe}}" }
         let d = tempfile::tempdir().unwrap();
         let t = GOOD
             .replace("steps/describe.md", "../../etc/passwd")
-            .replace("recipebox/1", "recipebox/9");
+            .replace("lineprep/1", "lineprep/9");
         write_recipe(d.path(), &t, &[]);
         let errs = validate(&load(d.path()).unwrap());
         assert!(errs.iter().any(|e| e.contains("relative path inside")), "{errs:?}");
-        assert!(errs.iter().any(|e| e.contains("recipebox/9")), "{errs:?}");
+        assert!(errs.iter().any(|e| e.contains("lineprep/9")), "{errs:?}");
     }
 
     #[test]

@@ -1,10 +1,10 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 Michael L. McKnight (ML), ML Innovations Research Lab
-# Recipe Box · contributor: Korg (AI assistant)
+# LinePrep · contributor: Korg (AI assistant)
 """A small, pure-Python EXIF reader for camera, capture time and GPS.
 
 Reads EXIF from JPEG (APP1), TIFF, PNG (eXIf chunk) and WebP (EXIF chunk). HEIF/HEIC is not
-supported in the Python edition (the Rust edition reads it). Only the tags Recipe Box uses are decoded.
+supported in the Python edition (the Rust edition reads it). Only the tags LinePrep uses are decoded.
 """
 
 from __future__ import annotations

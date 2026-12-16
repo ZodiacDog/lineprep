@@ -1,4 +1,4 @@
-format = "recipebox/1"
+format = "lineprep/1"
 id = "boneyard.soil-sampling"
 name = "Soil-layer sampling for Younger Dryas impact markers"
 version = "0.1.0"

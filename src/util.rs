@@ -44,7 +44,7 @@ pub fn canonical_json(v: &Value) -> String {
     serde_json::to_string(v).expect("JSON values always serialize")
 }
 
-/// Current UTC time, RFC 3339, whole seconds. If RECIPEBOX_CLOCK is set (RFC 3339), it is used
+/// Current UTC time, RFC 3339, whole seconds. If LINEPREP_CLOCK is set (RFC 3339), it is used
 /// instead, so runs are reproducible (the cross-language parity tests rely on this).
 pub fn now_utc() -> String {
     if let Some(t) = fixed_clock() {
@@ -53,9 +53,9 @@ pub fn now_utc() -> String {
     chrono::Utc::now().to_rfc3339_opts(chrono::SecondsFormat::Secs, true)
 }
 
-/// The fixed clock from RECIPEBOX_CLOCK, if set and valid.
+/// The fixed clock from LINEPREP_CLOCK, if set and valid.
 pub fn fixed_clock() -> Option<String> {
-    let t = std::env::var("RECIPEBOX_CLOCK").ok()?;
+    let t = std::env::var("LINEPREP_CLOCK").ok()?;
     chrono::DateTime::parse_from_rfc3339(&t).ok()?;
     Some(t)
 }

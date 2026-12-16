@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 Michael L. McKnight (ML), ML Innovations Research Lab
-# Recipe Box · contributor: Korg (AI assistant)
+# LinePrep · contributor: Korg (AI assistant)
 """Tamper-evident find ledger: a SHA-256 hash chain stored as JSON Lines (same format as the Rust edition).
 
 entry = { seq, recorded_at, prev, payload, hash }

@@ -1,4 +1,4 @@
-//! Recipe Box: portable, shareable prompt recipes with vetted exact tools ("utensils").
+//! LinePrep: portable, shareable prompt recipes with vetted exact tools ("utensils").
 //!
 //! Created by Michael L. McKnight (ML) / ML Innovations Research Lab.
 //! Contributor: Korg (AI assistant).
@@ -16,4 +16,4 @@ pub mod utensils;
 pub mod util;
 
 /// Version string recorded in every dish and bundle.
-pub const TOOL_VERSION: &str = concat!("Recipe Box ", env!("CARGO_PKG_VERSION"));
+pub const TOOL_VERSION: &str = concat!("LinePrep ", env!("CARGO_PKG_VERSION"));

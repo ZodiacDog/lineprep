@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 Michael L. McKnight (ML), ML Innovations Research Lab
-# Recipe Box · contributor: Korg (AI assistant)
-"""recipe-py: the Recipe Box command line, Python edition (same commands and output as the Rust 'recipe')."""
+# LinePrep · contributor: Korg (AI assistant)
+"""recipe-py: the LinePrep command line, Python edition (same commands and output as the Rust 'recipe')."""
 
 from __future__ import annotations
 
@@ -53,7 +53,7 @@ def build_parser() -> argparse.ArgumentParser:
     common.add_argument("--cookbooks", default=argparse.SUPPRESS, help="folder holding cookbooks (default: $RECIPE_PATH or ./cookbooks)")
     common.add_argument("--kitchen", default=argparse.SUPPRESS, help="kitchen folder for sessions (default: $RECIPE_KITCHEN or ./kitchen)")
     p = argparse.ArgumentParser(
-        prog="recipe-py", parents=[common], description="Recipe Box: portable prompt recipes with vetted exact tools, for any AI."
+        prog="recipe-py", parents=[common], description="LinePrep: portable prompt recipes with vetted exact tools, for any AI."
     )
     p.add_argument("--version", action="version", version=f"recipe-py {__version__}")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -86,12 +86,12 @@ def build_parser() -> argparse.ArgumentParser:
     a.add_argument("--to", required=True)
     a.add_argument("--format")
     a.add_argument("--force", action="store_true")
-    a = add("pack", "Pack a recipe (and optionally a dish) into one shareable .recipebox file")
+    a = add("pack", "Pack a recipe (and optionally a dish) into one shareable .lineprep file")
     a.add_argument("recipe")
     a.add_argument("--out", required=True)
     a.add_argument("--dish")
     a.add_argument("--include", action="append", default=[])
-    a = add("unpack", "Verify and unpack a .recipebox file")
+    a = add("unpack", "Verify and unpack a .lineprep file")
     a.add_argument("bundle")
     a.add_argument("--to", required=True)
     a.add_argument("--expect")

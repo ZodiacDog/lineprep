@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 Michael L. McKnight (ML), ML Innovations Research Lab
-# Recipe Box · contributor: Korg (AI assistant)
+# LinePrep · contributor: Korg (AI assistant)
 """JSON output that matches the Rust edition (serde_json) byte for byte.
 
 serde_json prints floats with the ryu algorithm (shortest round-trip digits, its own rules for when
@@ -64,7 +64,7 @@ def _scalar(v: Any) -> str:
 
 
 def compact(v: Any, sort_keys: bool = True) -> str:
-    """No whitespace. With sort_keys this is Recipe Box's canonical JSON."""
+    """No whitespace. With sort_keys this is LinePrep's canonical JSON."""
     if isinstance(v, dict):
         items = sorted(v.items()) if sort_keys else list(v.items())
         return "{" + ",".join(_str(k) + ":" + compact(x, sort_keys) for k, x in items) + "}"

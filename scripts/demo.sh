@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Recipe Box offline demo: log two finds, plate, share, export, and catch tampering.
+# LinePrep offline demo: log two finds, plate, share, export, and catch tampering.
 # Uses synthetic sample data and the manual (copy/paste) backend. No AI is called.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -21,9 +21,9 @@ echo; echo "\$ recipe cook boneyard.log-a-find --ingredients samples/find-002.to
 OUT=$("$R" cook boneyard.log-a-find --ingredients samples/find-002.toml); echo "$OUT"
 run ledger verify demo-out/boneyard-finds.jsonl
 run ledger csv demo-out/boneyard-finds.jsonl
-run pack boneyard.log-a-find --out demo-out/find-001.recipebox --dish "$S1" --include demo-out/boneyard-finds.jsonl
-H=$(unzip -p demo-out/find-001.recipebox MANIFEST.json | sha256sum | cut -d' ' -f1)
-run unpack demo-out/find-001.recipebox --to demo-out/received --expect "$H"
+run pack boneyard.log-a-find --out demo-out/find-001.lineprep --dish "$S1" --include demo-out/boneyard-finds.jsonl
+H=$(unzip -p demo-out/find-001.lineprep MANIFEST.json | sha256sum | cut -d' ' -f1)
+run unpack demo-out/find-001.lineprep --to demo-out/received --expect "$H"
 echo; echo "--- someone edits the first find's depth in the ledger (19.8 m -> 18.8 m) ---"
 sed -i '1s/"depth_m":19.8,/"depth_m":18.8,/' demo-out/boneyard-finds.jsonl
 run ledger verify demo-out/boneyard-finds.jsonl || echo "(exit code $?)"

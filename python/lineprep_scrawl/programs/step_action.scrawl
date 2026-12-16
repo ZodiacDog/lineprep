@@ -1,53 +1,59 @@
 # ═══════════════════════════════════════════════════════════════
-# Recipe Box · unpack_gate.scrawl - may this bundle be unpacked · SCRAWL (ROSETTA v1.4.0)
+# LinePrep · step_action.scrawl - what to do with a recipe step · SCRAWL (ROSETTA v1.4.0)
 #
-# Inputs: R1 = an --expect hash was given, R2 = it matches, R3 = format is recipebox-bundle/1,
-#         R4 = every listed file is present, R5 = target folder not empty, R6 = --force
-# yields R10 = 0 go, 1 wrong hash, 2 wrong format, 3 file missing, 4 target not empty
+# Inputs: R1 = step kind (1 utensil, 2 prompt, other = unknown)
+#         R2 = backend (1 manual, 2 OpenAI-compatible API)
+#         R3 = 1 when the step already has an output
+# yields R10 = 0 skip, 1 run the utensil, 2 write a manual prompt, 3 call the API, 4 unknown kind
 #
-# This copy's sample inputs yield [4].
+# This copy's sample inputs yield [3].
 # Inputs are set by the host as compare-and-swap lines between
 # '# @inputs-begin' and '# @inputs-end' (SCRAWL has no immediate load).
 # Equality tests are countdowns: 'loop Rn: goto L' subtracts 1 and jumps
 # when the result is not 0 (SCRAWL has no subtract or compare). R0 stays 0,
 # so 'if R0: goto L else: goto L' is an unconditional jump. R9 takes the
 # compare-and-swap results; R100 and up are scratch registers.
-# scrawl/check_scrawl.py checks this against python/recipebox/policy.py
+# scrawl/check_scrawl.py checks this against python/lineprep/policy.py
 # and src/policy.rs on every case of its domain.
 #
 # Author: Michael L. McKnight (ML) · ML Innovations Research Lab
 # Contributor: Korg (AI assistant) · MIT License
 # ═══════════════════════════════════════════════════════════════
 
-# @policy inputs=R1,R2,R3,R4,R5,R6 output=R10
+# @policy inputs=R1,R2,R3 output=R10
 
 # @inputs-begin
-R9 = state.compare_and_swap(R3, expected=0, new=1)
-R9 = state.compare_and_swap(R4, expected=0, new=1)
-R9 = state.compare_and_swap(R5, expected=0, new=1)
+R9 = state.compare_and_swap(R1, expected=0, new=2)
+R9 = state.compare_and_swap(R2, expected=0, new=2)
 # @inputs-end
 
-if R1: goto check_hash else: goto format
-check_hash:
-if R2: goto format else: goto r1
-format:
-if R3: goto present else: goto r2
-present:
-if R4: goto target else: goto r3
-target:
-if R5: goto force else: goto emit
-force:
-if R6: goto emit else: goto r4
-r1:
+# already done: skip
+if R3: goto emit else: goto kind
+kind:
+state.store(addr=100, R1)
+if R100: goto kind_dec else: goto unknown
+kind_dec:
+loop R100: goto kind_ge2
+# kind == 1: utensil
 R9 = state.compare_and_swap(R10, expected=0, new=1)
 if R0: goto emit else: goto emit
-r2:
-R9 = state.compare_and_swap(R10, expected=0, new=2)
-if R0: goto emit else: goto emit
-r3:
+kind_ge2:
+loop R100: goto unknown
+# kind == 2: prompt; the backend decides how
+state.store(addr=101, R2)
+if R101: goto back_dec else: goto manual
+back_dec:
+loop R101: goto back_ge2
+if R0: goto manual else: goto manual
+back_ge2:
+loop R101: goto manual
+# backend == 2: API
 R9 = state.compare_and_swap(R10, expected=0, new=3)
 if R0: goto emit else: goto emit
-r4:
+manual:
+R9 = state.compare_and_swap(R10, expected=0, new=2)
+if R0: goto emit else: goto emit
+unknown:
 R9 = state.compare_and_swap(R10, expected=0, new=4)
 emit:
 yield R10

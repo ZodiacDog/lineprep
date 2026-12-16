@@ -1,13 +1,13 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 Michael L. McKnight (ML), ML Innovations Research Lab
-# Recipe Box · contributor: Korg (AI assistant)
-"""recipe-scrawl: the Recipe Box command line with every decision made on the SCRAWL VM."""
+# LinePrep · contributor: Korg (AI assistant)
+"""recipe-scrawl: the LinePrep command line with every decision made on the SCRAWL VM."""
 
 from __future__ import annotations
 
 import sys
 
-from recipebox.cli import main as py_main
+from lineprep.cli import main as py_main
 
 from .policy import ScrawlPolicy
 from .vm import RosettaMissingError, find_rosetta

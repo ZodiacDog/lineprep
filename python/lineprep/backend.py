@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 Michael L. McKnight (ML), ML Innovations Research Lab
-# Recipe Box · contributor: Korg (AI assistant)
+# LinePrep · contributor: Korg (AI assistant)
 """AI backends: manual copy/paste, and any OpenAI-compatible Chat Completions endpoint (standard library only)."""
 
 from __future__ import annotations

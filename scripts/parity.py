@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 Michael L. McKnight (ML), ML Innovations Research Lab
-# Recipe Box · contributor: Korg (AI assistant)
+# LinePrep · contributor: Korg (AI assistant)
 """Cross-language parity check: runs the same script of commands through each edition
 (Rust, Python, SCRAWL) in separate folders with a fixed clock, then compares every byte that matters:
 stdout/stderr/exit codes, plated files, ledgers, kitchen state, exports, bundle manifests,
@@ -27,7 +27,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "python"))
-from recipebox.mock_server import MockServer, completion  # noqa: E402
+from lineprep.mock_server import MockServer, completion  # noqa: E402
 
 CLOCK = "2026-12-16T18:00:00Z"
 PY = sys.executable
@@ -35,7 +35,7 @@ PY = sys.executable
 
 def editions() -> dict[str, list[str]]:
     rust = os.environ.get("RECIPE_RUST_BIN") or str(ROOT / "target" / "debug" / "recipe")
-    return {"rust": [rust], "python": [PY, "-m", "recipebox"], "scrawl": [PY, "-m", "recipebox_scrawl"]}
+    return {"rust": [rust], "python": [PY, "-m", "lineprep"], "scrawl": [PY, "-m", "lineprep_scrawl"]}
 
 
 SCRIPT: list[list[str]] = [
@@ -54,12 +54,12 @@ SCRIPT: list[list[str]] = [
     ["ledger", "verify", "demo-out/boneyard-finds.jsonl", "--photos-root", "."],
     ["ledger", "csv", "demo-out/boneyard-finds.jsonl"],
     ["ledger", "show", "demo-out/boneyard-finds.jsonl"],
-    ["pack", "boneyard.log-a-find", "--out", "out/find-001.recipebox", "--dish", "@S1", "--include", "demo-out/boneyard-finds.jsonl"],
-    ["pack", "boneyard.photogrammetry-plan", "--out", "out/photogrammetry.recipebox"],
-    ["unpack", "out/find-001.recipebox", "--to", "out/received", "--expect", "@H1"],
-    ["unpack", "out/photogrammetry.recipebox", "--to", "out/received-pg"],
-    ["unpack", "out/find-001.recipebox", "--to", "out/received", "--expect", "@H1"],
-    ["unpack", "out/find-001.recipebox", "--to", "out/wrong", "--expect", "0" * 64],
+    ["pack", "boneyard.log-a-find", "--out", "out/find-001.lineprep", "--dish", "@S1", "--include", "demo-out/boneyard-finds.jsonl"],
+    ["pack", "boneyard.photogrammetry-plan", "--out", "out/photogrammetry.lineprep"],
+    ["unpack", "out/find-001.lineprep", "--to", "out/received", "--expect", "@H1"],
+    ["unpack", "out/photogrammetry.lineprep", "--to", "out/received-pg"],
+    ["unpack", "out/find-001.lineprep", "--to", "out/received", "--expect", "@H1"],
+    ["unpack", "out/find-001.lineprep", "--to", "out/wrong", "--expect", "0" * 64],
     ["export", "boneyard.log-a-find", "--to", "skill", "--out", "out/skills"],
     ["export", "boneyard.log-a-find", "--to", "prompt", "--out", "out/log-a-find.prompt.md"],
     ["export", "boneyard.soil-sampling", "--to", "cursor", "--out", "out/rules/soil.mdc"],
@@ -157,12 +157,12 @@ SCRIPT += [
     ["ledger", "verify", "demo-out/boneyard-finds.jsonl"],
     ["ledger", "verify", "out/u.jsonl"],
     ["@TAMPER_BUNDLES"],
-    ["unpack", "out/t-changed.recipebox", "--to", "out/t1"],
-    ["unpack", "out/t-flipped.recipebox", "--to", "out/t1b"],
-    ["unpack", "out/t-extra.recipebox", "--to", "out/t2"],
-    ["unpack", "out/t-slip.recipebox", "--to", "out/t3"],
-    ["unpack", "out/t-missing.recipebox", "--to", "out/t4"],
-    ["unpack", "out/t-format.recipebox", "--to", "out/t5"],
+    ["unpack", "out/t-changed.lineprep", "--to", "out/t1"],
+    ["unpack", "out/t-flipped.lineprep", "--to", "out/t1b"],
+    ["unpack", "out/t-extra.lineprep", "--to", "out/t2"],
+    ["unpack", "out/t-slip.lineprep", "--to", "out/t3"],
+    ["unpack", "out/t-missing.lineprep", "--to", "out/t4"],
+    ["unpack", "out/t-format.lineprep", "--to", "out/t5"],
     ["@API"],
     ["cook", "boneyard.feather-search", "--ingredients", "samples/feather-search.toml", "--set", "volume_l=33", "--backend", "openai"],
     ["@API_FAIL"],
@@ -182,7 +182,7 @@ def rewrite_zip(src: Path, dst: Path, mutate) -> None:
 
 
 def make_tampered(d: Path) -> None:
-    src = d / "out" / "find-001.recipebox"
+    src = d / "out" / "find-001.lineprep"
 
     def changed(items):
         return [(n, (b + b" ") if n == "recipe/recipe.toml" else b) for n, b in items]
@@ -191,19 +191,19 @@ def make_tampered(d: Path) -> None:
         out = []
         for n, b in items:
             if n == "MANIFEST.json":
-                b = b.replace(b"recipebox-bundle/1", b"recipebox-bundle/9")
+                b = b.replace(b"lineprep-bundle/1", b"lineprep-bundle/9")
             out.append((n, b))
         return out
 
     def flipped(items):
         return [(n, (b"#" + b[1:]) if n == "recipe/recipe.toml" else b) for n, b in items]
 
-    rewrite_zip(src, d / "out" / "t-changed.recipebox", changed)
-    rewrite_zip(src, d / "out" / "t-flipped.recipebox", flipped)
-    rewrite_zip(src, d / "out" / "t-extra.recipebox", lambda it: it + [("recipe/extra.txt", b"surprise")])
-    rewrite_zip(src, d / "out" / "t-slip.recipebox", lambda it: it + [("../evil.txt", b"x")])
-    rewrite_zip(src, d / "out" / "t-missing.recipebox", lambda it: [x for x in it if x[0] != "recipe/recipe.toml"])
-    rewrite_zip(src, d / "out" / "t-format.recipebox", fmt)
+    rewrite_zip(src, d / "out" / "t-changed.lineprep", changed)
+    rewrite_zip(src, d / "out" / "t-flipped.lineprep", flipped)
+    rewrite_zip(src, d / "out" / "t-extra.lineprep", lambda it: it + [("recipe/extra.txt", b"surprise")])
+    rewrite_zip(src, d / "out" / "t-slip.lineprep", lambda it: it + [("../evil.txt", b"x")])
+    rewrite_zip(src, d / "out" / "t-missing.lineprep", lambda it: [x for x in it if x[0] != "recipe/recipe.toml"])
+    rewrite_zip(src, d / "out" / "t-format.lineprep", fmt)
 
 
 def tree(d: Path) -> dict[str, str]:
@@ -211,7 +211,7 @@ def tree(d: Path) -> dict[str, str]:
     for p in sorted(d.rglob("*")):
         if (
             p.is_file()
-            and p.suffix != ".recipebox"
+            and p.suffix != ".lineprep"
             and "cookbooks" not in p.relative_to(d).parts[:1]
             and "samples" not in p.relative_to(d).parts[:1]
         ):
@@ -226,7 +226,7 @@ def run_edition(name: str, cmd: list[str], base: Path) -> dict:
     shutil.copytree(ROOT / "cookbooks", d / "cookbooks")
     shutil.copytree(ROOT / "samples", d / "samples")
     env = {k: v for k, v in os.environ.items() if not k.startswith("RECIPE_")}
-    env.update({"RECIPEBOX_CLOCK": CLOCK, "PYTHONPATH": str(ROOT / "python"), "NO_COLOR": "1"})
+    env.update({"LINEPREP_CLOCK": CLOCK, "PYTHONPATH": str(ROOT / "python"), "NO_COLOR": "1"})
     vars_: dict[str, str] = {}
     results = []
     mock = None
@@ -283,7 +283,7 @@ def run_edition(name: str, cmd: list[str], base: Path) -> dict:
         body = json.loads(b["body"])
         api.append({"path": b["path"], "auth": b["headers"].get("authorization"), "body": body})
     manifests = {}
-    for z in sorted((d / "out").glob("*.recipebox")):
+    for z in sorted((d / "out").glob("*.lineprep")):
         with zipfile.ZipFile(z) as zf:
             manifests[z.name] = hashlib.sha256(zf.read("MANIFEST.json")).hexdigest() if "MANIFEST.json" in zf.namelist() else None
     return {"dir": d, "results": results, "tree": tree(d), "api": api, "manifests": manifests, "vars": vars_}
@@ -293,7 +293,7 @@ def cross_unpack(runs: dict[str, dict], eds: dict[str, list[str]]) -> list[str]:
     problems = []
     for src, rs in runs.items():
         h = rs["vars"].get("H1")
-        bundle = rs["dir"] / "out" / "find-001.recipebox"
+        bundle = rs["dir"] / "out" / "find-001.lineprep"
         for dst, cmd in eds.items():
             if dst not in runs:
                 continue
@@ -317,7 +317,7 @@ def main() -> int:
     ap.add_argument("--keep")
     a = ap.parse_args()
     eds = {k: v for k, v in editions().items() if k in a.only.split(",")}
-    base = Path(a.keep) if a.keep else Path(tempfile.mkdtemp(prefix="recipebox-parity-"))
+    base = Path(a.keep) if a.keep else Path(tempfile.mkdtemp(prefix="lineprep-parity-"))
     if a.keep and base.exists():
         shutil.rmtree(base)
     runs = {n: run_edition(n, c, base) for n, c in eds.items()}

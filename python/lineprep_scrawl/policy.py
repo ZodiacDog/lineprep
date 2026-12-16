@@ -1,11 +1,11 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 Michael L. McKnight (ML), ML Innovations Research Lab
-# Recipe Box · contributor: Korg (AI assistant)
-"""A recipebox.policy.Policy whose every decision is computed by a SCRAWL program."""
+# LinePrep · contributor: Korg (AI assistant)
+"""A lineprep.policy.Policy whose every decision is computed by a SCRAWL program."""
 
 from __future__ import annotations
 
-from recipebox.policy import Policy
+from lineprep.policy import Policy
 
 from .vm import VM
 

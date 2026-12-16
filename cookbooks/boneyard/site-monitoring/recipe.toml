@@ -1,4 +1,4 @@
-format = "recipebox/1"
+format = "lineprep/1"
 id = "boneyard.site-monitoring"
 name = "Autonomous site monitoring plan"
 version = "0.1.0"

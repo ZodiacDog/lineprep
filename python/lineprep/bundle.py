@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 Michael L. McKnight (ML), ML Innovations Research Lab
-# Recipe Box · contributor: Korg (AI assistant)
-"""Share bundles (recipebox-bundle/1): a ZIP with MANIFEST.json, the recipe and optionally the dish.
+# LinePrep · contributor: Korg (AI assistant)
+"""Share bundles (lineprep-bundle/1): a ZIP with MANIFEST.json, the recipe and optionally the dish.
 
 The manifest is byte-identical to the one the Rust edition writes for the same inputs, so its SHA-256
 can be checked by anyone with either edition.
@@ -22,7 +22,7 @@ from .policy import DEFAULT, Policy
 from .recipe import LoadedRecipe
 from .util import now_utc, sha256_hex
 
-BUNDLE_FORMAT = "recipebox-bundle/1"
+BUNDLE_FORMAT = "lineprep-bundle/1"
 MAX_FILE = 256 * 1024 * 1024
 MAX_TOTAL = 1024 * 1024 * 1024
 
@@ -113,7 +113,7 @@ def unpack(bundle: str, to: str, expect: str | None = None, force: bool = False,
     try:
         za = zipfile.ZipFile(bundle)
     except (OSError, zipfile.BadZipFile) as e:
-        raise RecipeError(f"not a valid .recipebox (ZIP) file: {e}") from e
+        raise RecipeError(f"not a valid .lineprep (ZIP) file: {e}") from e
     with za:
         try:
             with za.open("MANIFEST.json") as f:
