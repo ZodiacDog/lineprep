@@ -11,7 +11,11 @@ use std::io::Read;
 use std::path::{Path, PathBuf};
 
 #[derive(Parser)]
-#[command(name = "recipe", version, about = "Recipe Box: portable prompt recipes with vetted exact tools, for any AI.")]
+#[command(
+    name = "recipe",
+    version,
+    about = "Recipe Box: portable prompt recipes with vetted exact tools, for any AI."
+)]
 struct Cli {
     /// Folder holding cookbooks (default: $RECIPE_PATH or ./cookbooks)
     #[arg(long, global = true)]
@@ -111,6 +115,16 @@ enum Cmd {
         #[arg(long)]
         force: bool,
     },
+    /// Run one built-in utensil directly and print its result as JSON
+    Utensil {
+        name: String,
+        /// Argument, repeatable: --arg value=10
+        #[arg(long = "arg", value_name = "KEY=VALUE")]
+        args: Vec<String>,
+    },
+    /// Print every case of every decision policy as JSON lines (for cross-language checks)
+    #[command(hide = true)]
+    PolicyTable,
     /// Work with a find ledger directly
     Ledger {
         #[command(subcommand)]
@@ -145,7 +159,10 @@ fn report(kitchen: &Kitchen, s: &Session, o: &Outcome) {
         Outcome::Done => {
             println!("Cooked: session {} is done ({} steps).", s.id, s.outputs.len());
             println!("Dish: {}", kitchen.session_dir(&s.id).join("dish.json").display());
-            println!("Serve it with: recipe plate {} --to <folder> [--format markdown|json|csv|all]", s.id);
+            println!(
+                "Serve it with: recipe plate {} --to <folder> [--format markdown|json|csv|all]",
+                s.id
+            );
         }
         Outcome::Waiting { step, prompt_file } => {
             println!("Waiting for an AI answer on step '{step}' (session {}).", s.id);
@@ -173,8 +190,17 @@ fn main() {
 
 fn real_main() -> Result<()> {
     let cli = Cli::parse();
-    let books = cli.cookbooks.clone().or_else(|| std::env::var_os("RECIPE_PATH").map(PathBuf::from)).unwrap_or_else(|| PathBuf::from("cookbooks"));
-    let kitchen = Kitchen::new(cli.kitchen.clone().or_else(|| std::env::var_os("RECIPE_KITCHEN").map(PathBuf::from)).unwrap_or_else(|| PathBuf::from("kitchen")));
+    let books = cli
+        .cookbooks
+        .clone()
+        .or_else(|| std::env::var_os("RECIPE_PATH").map(PathBuf::from))
+        .unwrap_or_else(|| PathBuf::from("cookbooks"));
+    let kitchen = Kitchen::new(
+        cli.kitchen
+            .clone()
+            .or_else(|| std::env::var_os("RECIPE_KITCHEN").map(PathBuf::from))
+            .unwrap_or_else(|| PathBuf::from("kitchen")),
+    );
     match cli.cmd {
         Cmd::List => {
             let dirs = recipe::discover(&books);
@@ -183,7 +209,10 @@ fn real_main() -> Result<()> {
             }
             for d in dirs {
                 match recipe::load(&d) {
-                    Ok(lr) => println!("{:<34} v{:<7} {:<10} {}", lr.recipe.id, lr.recipe.version, lr.recipe.kind, lr.recipe.name),
+                    Ok(lr) => println!(
+                        "{:<34} v{:<7} {:<10} {}",
+                        lr.recipe.id, lr.recipe.version, lr.recipe.kind, lr.recipe.name
+                    ),
                     Err(e) => println!("{:<34} (cannot load: {e:#})", d.display()),
                 }
             }
@@ -195,11 +224,22 @@ fn real_main() -> Result<()> {
             println!("Authors: {}", x.authors.join("; "));
             println!("\nIngredients:");
             for i in &x.ingredients {
-                println!("  {:<14} {:<7} {}{}{}", i.id, i.kind, if i.required { "" } else { "(optional) " }, i.label, i.default.as_ref().map(|d| format!(" [default: {d}]")).unwrap_or_default());
+                println!(
+                    "  {:<14} {:<7} {}{}{}",
+                    i.id,
+                    i.kind,
+                    if i.required { "" } else { "(optional) " },
+                    i.label,
+                    i.default.as_ref().map(|d| format!(" [default: {d}]")).unwrap_or_default()
+                );
             }
             println!("\nSteps:");
             for (n, s) in x.steps.iter().enumerate() {
-                let what = s.utensil.clone().map(|u| format!("utensil {u}")).unwrap_or_else(|| format!("prompt {}", s.prompt.clone().unwrap_or_default()));
+                let what = s
+                    .utensil
+                    .clone()
+                    .map(|u| format!("utensil {u}"))
+                    .unwrap_or_else(|| format!("prompt {}", s.prompt.clone().unwrap_or_default()));
                 println!("  {}. {:<14} {:<40} {}", n + 1, s.id, s.display_title(), what);
             }
         }
@@ -244,11 +284,17 @@ fn real_main() -> Result<()> {
                 }
             }
         }
-        Cmd::Cook { recipe: r, set, ingredients, backend: b } => {
+        Cmd::Cook {
+            recipe: r,
+            set,
+            ingredients,
+            backend: b,
+        } => {
             let lr = recipe::resolve(&r, &books)?;
             let mut given = BTreeMap::new();
             if let Some(p) = ingredients {
-                let t: toml::Table = toml::from_str(&std::fs::read_to_string(&p)?).with_context(|| format!("{} is not valid TOML", p.display()))?;
+                let t: toml::Table =
+                    toml::from_str(&std::fs::read_to_string(&p)?).with_context(|| format!("{} is not valid TOML", p.display()))?;
                 for (k, v) in t {
                     let s = match v {
                         toml::Value::String(s) => s,
@@ -265,7 +311,12 @@ fn real_main() -> Result<()> {
             let (s, o) = cook::start(&kitchen, &lr, &given, &be)?;
             report(&kitchen, &s, &o);
         }
-        Cmd::Answer { session, step, file, backend: b } => {
+        Cmd::Answer {
+            session,
+            step,
+            file,
+            backend: b,
+        } => {
             let text = match file {
                 Some(f) => std::fs::read_to_string(&f).with_context(|| format!("cannot read {}", f.display()))?,
                 None => {
@@ -281,7 +332,12 @@ fn real_main() -> Result<()> {
             let (s, o) = cook::resume(&kitchen, &session, &backend(&b)?)?;
             report(&kitchen, &s, &o);
         }
-        Cmd::Plate { session, to, format, force } => {
+        Cmd::Plate {
+            session,
+            to,
+            format,
+            force,
+        } => {
             let (s, _) = kitchen.load(&session)?;
             if s.status != "done" {
                 bail!("session {} is not finished yet (status: {})", s.id, s.status);
@@ -289,12 +345,21 @@ fn real_main() -> Result<()> {
             let lr = recipe::load(Path::new(&s.recipe_dir))?;
             let dish = cook::dish(&lr, &s);
             let fmt = format.or(lr.recipe.plating.default.clone()).unwrap_or_else(|| "markdown".into());
-            let fmts: Vec<&str> = if fmt == "all" { vec!["markdown", "json", "csv"] } else { vec![fmt.as_str()] };
+            let fmts: Vec<&str> = if fmt == "all" {
+                vec!["markdown", "json", "csv"]
+            } else {
+                vec![fmt.as_str()]
+            };
             for f in fmts {
                 println!("Served {}", plate::serve(&dish, &to, f, force)?.display());
             }
         }
-        Cmd::Pack { recipe: r, out, dish, include } => {
+        Cmd::Pack {
+            recipe: r,
+            out,
+            dish,
+            include,
+        } => {
             let lr = recipe::resolve(&r, &books)?;
             let errs = recipe::validate(&lr);
             if !errs.is_empty() {
@@ -315,15 +380,42 @@ fn real_main() -> Result<()> {
                 }
                 None => None,
             };
-            let (m, h) = bundle::pack(&bundle::PackInput { recipe: &lr, dish: dish_v, extra: include }, &out)?;
-            println!("Packed {} ({} files, dish included: {})", out.display(), m.files.len(), m.includes_dish);
+            let (m, h) = bundle::pack(
+                &bundle::PackInput {
+                    recipe: &lr,
+                    dish: dish_v,
+                    extra: include,
+                },
+                &out,
+            )?;
+            println!(
+                "Packed {} ({} files, dish included: {})",
+                out.display(),
+                m.files.len(),
+                m.includes_dish
+            );
             println!("Manifest SHA-256: {h}");
-            println!("Tell the receiver this hash; they can check it with: recipe unpack {} --to <folder> --expect {h}", out.display());
+            println!(
+                "Tell the receiver this hash; they can check it with: recipe unpack {} --to <folder> --expect {h}",
+                out.display()
+            );
         }
-        Cmd::Unpack { bundle: b, to, expect, force } => {
+        Cmd::Unpack {
+            bundle: b,
+            to,
+            expect,
+            force,
+        } => {
             let rep = bundle::unpack(&b, &to, expect.as_deref(), force)?;
-            println!("Verified {} files against the manifest (SHA-256 {}).", rep.manifest.files.len(), rep.manifest_sha256);
-            println!("Recipe {} v{} \"{}\"; dish included: {}", rep.manifest.recipe_id, rep.manifest.recipe_version, rep.manifest.recipe_name, rep.manifest.includes_dish);
+            println!(
+                "Verified {} files against the manifest (SHA-256 {}).",
+                rep.manifest.files.len(),
+                rep.manifest_sha256
+            );
+            println!(
+                "Recipe {} v{} \"{}\"; dish included: {}",
+                rep.manifest.recipe_id, rep.manifest.recipe_version, rep.manifest.recipe_name, rep.manifest.includes_dish
+            );
             println!("Unpacked to {}", to.display());
             if expect.is_none() {
                 println!("Tip: ask the sender for the manifest hash and pass --expect to be sure it's the bundle they sent.");
@@ -332,6 +424,19 @@ fn real_main() -> Result<()> {
         Cmd::Export { recipe: r, to, out, force } => {
             let lr = recipe::resolve(&r, &books)?;
             println!("Exported {}", export::export(&lr, &to, &out, force)?.display());
+        }
+        Cmd::Utensil { name, args } => {
+            let mut map = BTreeMap::new();
+            for kv in args {
+                let (k, v) = kv.split_once('=').ok_or_else(|| anyhow!("--arg needs KEY=VALUE, got '{kv}'"))?;
+                map.insert(k.trim().to_string(), v.to_string());
+            }
+            println!("{}", serde_json::to_string_pretty(&utensils::run(&name, &map)?)?);
+        }
+        Cmd::PolicyTable => {
+            for row in recipebox::policy::table() {
+                println!("{row}");
+            }
         }
         Cmd::Ledger { op } => match op {
             LedgerOp::Verify { ledger: l, photos_root } => {

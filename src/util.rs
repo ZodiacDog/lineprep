@@ -44,9 +44,20 @@ pub fn canonical_json(v: &Value) -> String {
     serde_json::to_string(v).expect("JSON values always serialize")
 }
 
-/// Current UTC time, RFC 3339, whole seconds.
+/// Current UTC time, RFC 3339, whole seconds. If RECIPEBOX_CLOCK is set (RFC 3339), it is used
+/// instead, so runs are reproducible (the cross-language parity tests rely on this).
 pub fn now_utc() -> String {
+    if let Some(t) = fixed_clock() {
+        return t;
+    }
     chrono::Utc::now().to_rfc3339_opts(chrono::SecondsFormat::Secs, true)
+}
+
+/// The fixed clock from RECIPEBOX_CLOCK, if set and valid.
+pub fn fixed_clock() -> Option<String> {
+    let t = std::env::var("RECIPEBOX_CLOCK").ok()?;
+    chrono::DateTime::parse_from_rfc3339(&t).ok()?;
+    Some(t)
 }
 
 /// Round to a number of decimal places (for human-facing measurements).
@@ -63,7 +74,10 @@ mod tests {
     #[test]
     fn sha256_known_vectors() {
         assert_eq!(sha256_hex(b""), "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855");
-        assert_eq!(sha256_hex(b"abc"), "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");
+        assert_eq!(
+            sha256_hex(b"abc"),
+            "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+        );
     }
 
     #[test]

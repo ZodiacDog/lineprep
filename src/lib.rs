@@ -9,6 +9,7 @@ pub mod cook;
 pub mod export;
 pub mod ledger;
 pub mod plate;
+pub mod policy;
 pub mod recipe;
 pub mod template;
 pub mod utensils;

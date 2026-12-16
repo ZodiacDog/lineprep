@@ -31,7 +31,10 @@ pub fn find_refs(s: &str) -> Result<Vec<Ref>> {
             return Err(anyhow!("empty reference at byte {start}"));
         }
         let path: Vec<String> = inner.split('.').map(|p| p.trim().to_string()).collect();
-        if path.iter().any(|p| p.is_empty() || !p.chars().all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '-')) {
+        if path
+            .iter()
+            .any(|p| p.is_empty() || !p.chars().all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '-'))
+        {
             return Err(anyhow!("bad reference '{{{{{inner}}}}}'"));
         }
         out.push(Ref { start, end, path });
@@ -77,11 +80,14 @@ pub fn defang(text: &str) -> String {
 /// Substitute references with fenced, defanged data blocks.
 pub fn render_prompt(s: &str, ctx: &Value) -> Result<String> {
     render_with(s, ctx, |name, text| {
-        format!("
+        format!(
+            "
 <<<DATA {name}>>>
 {}
 <<<END DATA {name}>>>
-", defang(&text))
+",
+            defang(&text)
+        )
     })
 }
 

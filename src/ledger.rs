@@ -7,6 +7,7 @@
 //! hash  = SHA-256( canonical JSON of { seq, recorded_at, prev, payload } )
 //! prev  = previous entry's hash, or 64 zeros for the first entry.
 
+use crate::policy;
 use crate::util::{canonical_json, now_utc, sha256_file, sha256_hex};
 use anyhow::{bail, Context, Result};
 use serde::Serialize;
@@ -52,40 +53,37 @@ pub fn verify(path: &Path, photos_root: Option<&Path>) -> Result<VerifyReport> {
     for (i, line) in lines.iter().enumerate() {
         let n = i + 1;
         if line.trim().is_empty() {
-            problems.push(format!("line {n}: blank line inside the ledger"));
+            for _ in policy::ledger_entry(1, 0, 0, 0, 0, 0, 0, 0) {
+                problems.push(format!("line {n}: blank line inside the ledger"));
+            }
             continue;
         }
         count += 1;
         let v: Value = match serde_json::from_str(line) {
             Ok(v) => v,
             Err(e) => {
-                problems.push(format!("line {n}: not valid JSON ({e})"));
+                for _ in policy::ledger_entry(0, 0, 0, 0, 0, 0, 0, 0) {
+                    problems.push(format!("line {n}: not valid JSON ({e})"));
+                }
                 continue;
             }
         };
-        let seq = v["seq"].as_u64();
-        let rec = v["recorded_at"].as_str();
-        let p = v["prev"].as_str();
-        let h = v["hash"].as_str();
         let payload = &v["payload"];
-        let (Some(seq), Some(rec), Some(p), Some(h)) = (seq, rec, p, h) else {
-            problems.push(format!("line {n}: missing seq, recorded_at, prev or hash"));
+        let (Some(seq), Some(rec), Some(p), Some(h)) =
+            (v["seq"].as_u64(), v["recorded_at"].as_str(), v["prev"].as_str(), v["hash"].as_str())
+        else {
+            for _ in policy::ledger_entry(0, 1, 0, 0, 0, 0, 0, 0) {
+                problems.push(format!("line {n}: missing seq, recorded_at, prev or hash"));
+            }
             continue;
         };
-        if v.as_object().map(|o| o.len()) != Some(5) {
-            problems.push(format!("line {n}: unexpected extra fields"));
-        }
-        if seq != n as u64 {
-            problems.push(format!("line {n}: seq is {seq}, expected {n} (an entry was removed, inserted or reordered)"));
-        }
-        if p != prev {
-            problems.push(format!("line {n} (seq {seq}): prev link does not match the previous entry's hash (chain broken here)"));
-        }
-        let want = entry_hash(seq, rec, p, payload);
-        if want != h {
-            problems.push(format!("line {n} (seq {seq}): content does not match its hash (the entry was edited)"));
-        }
-        if let (Some(photo), Some(ph)) = (payload["photo"].as_str(), payload["photo_sha256"].as_str()) {
+        let extra = v.as_object().map(|o| o.len()) != Some(5);
+        let seq_ok = seq == n as u64;
+        let prev_ok = p == prev;
+        let hash_ok = entry_hash(seq, rec, p, payload) == h;
+        let mut photo_state = 0u8;
+        let photo = payload["photo"].as_str().unwrap_or("");
+        if let Some(ph) = payload["photo_sha256"].as_str().filter(|_| !photo.is_empty()) {
             let pp = Path::new(photo);
             let resolved = match photos_root {
                 Some(root) if pp.is_relative() => root.join(pp),
@@ -94,10 +92,17 @@ pub fn verify(path: &Path, photos_root: Option<&Path>) -> Result<VerifyReport> {
             if resolved.is_file() {
                 photos_checked += 1;
                 let (got, _) = sha256_file(&resolved)?;
-                if got != ph {
-                    problems.push(format!("line {n} (seq {seq}): photo {photo} has changed since it was logged"));
-                }
+                photo_state = if got == ph { 1 } else { 2 };
             }
+        }
+        for code in policy::ledger_entry(0, 1, 1, extra as u8, seq_ok as u8, prev_ok as u8, hash_ok as u8, photo_state) {
+            problems.push(match code {
+                4 => format!("line {n}: unexpected extra fields"),
+                5 => format!("line {n}: seq is {seq}, expected {n} (an entry was removed, inserted or reordered)"),
+                6 => format!("line {n} (seq {seq}): prev link does not match the previous entry's hash (chain broken here)"),
+                7 => format!("line {n} (seq {seq}): content does not match its hash (the entry was edited)"),
+                _ => format!("line {n} (seq {seq}): photo {photo} has changed since it was logged"),
+            });
         }
         prev = h.to_string();
         if problems.is_empty() {
@@ -122,7 +127,11 @@ pub fn append(path: &Path, payload: Value, recorded_at: Option<&str>) -> Result<
     }
     let rep = verify(path, None)?;
     if !rep.ok {
-        bail!("refusing to append: ledger {} does not verify: {}", path.display(), rep.problems.join("; "));
+        bail!(
+            "refusing to append: ledger {} does not verify: {}",
+            path.display(),
+            rep.problems.join("; ")
+        );
     }
     let seq = rep.entries as u64 + 1;
     let rec = match recorded_at {
@@ -162,7 +171,12 @@ mod tests {
     fn three(dir: &Path) -> std::path::PathBuf {
         let l = dir.join("finds.jsonl");
         for (i, d) in ["tusk", "femur", "feather"].iter().enumerate() {
-            append(&l, json!({"find_id": format!("F-{}", i + 1), "description": d}), Some("2026-06-14T18:00:00Z")).unwrap();
+            append(
+                &l,
+                json!({"find_id": format!("F-{}", i + 1), "description": d}),
+                Some("2026-06-14T18:00:00Z"),
+            )
+            .unwrap();
         }
         l
     }
@@ -191,7 +205,11 @@ mod tests {
         std::fs::write(&l, t).unwrap();
         let r = verify(&l, None).unwrap();
         assert!(!r.ok);
-        assert!(r.problems.iter().any(|p| p.contains("seq 2") && p.contains("edited")), "{:?}", r.problems);
+        assert!(
+            r.problems.iter().any(|p| p.contains("seq 2") && p.contains("edited")),
+            "{:?}",
+            r.problems
+        );
         // and appending to a broken ledger is refused
         assert!(append(&l, json!({"find_id": "F-4"}), None).is_err());
     }
@@ -201,15 +219,29 @@ mod tests {
         let d = tempfile::tempdir().unwrap();
         let l = three(d.path());
         let lines: Vec<String> = std::fs::read_to_string(&l).unwrap().lines().map(String::from).collect();
-        std::fs::write(&l, format!("{}
+        std::fs::write(
+            &l,
+            format!(
+                "{}
 {}
-", lines[0], lines[2])).unwrap();
+",
+                lines[0], lines[2]
+            ),
+        )
+        .unwrap();
         let r = verify(&l, None).unwrap();
         assert!(!r.ok && r.problems.iter().any(|p| p.contains("removed")));
-        std::fs::write(&l, format!("{}
+        std::fs::write(
+            &l,
+            format!(
+                "{}
 {}
 {}
-", lines[1], lines[0], lines[2])).unwrap();
+",
+                lines[1], lines[0], lines[2]
+            ),
+        )
+        .unwrap();
         assert!(!verify(&l, None).unwrap().ok);
     }
 
@@ -219,9 +251,16 @@ mod tests {
         let l = three(d.path());
         let head_before = verify(&l, None).unwrap().head;
         let lines: Vec<String> = std::fs::read_to_string(&l).unwrap().lines().map(String::from).collect();
-        std::fs::write(&l, format!("{}
+        std::fs::write(
+            &l,
+            format!(
+                "{}
 {}
-", lines[0], lines[1])).unwrap();
+",
+                lines[0], lines[1]
+            ),
+        )
+        .unwrap();
         let r = verify(&l, None).unwrap();
         // honest limit: the shorter chain is internally valid...
         assert!(r.ok);

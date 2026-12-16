@@ -1,6 +1,7 @@
 //! Share bundles (recipebox-bundle/1): a ZIP holding MANIFEST.json, the recipe, and
 //! optionally the dish, with every file's SHA-256 checked on unpack.
 
+use crate::policy;
 use crate::recipe::LoadedRecipe;
 use crate::util::{now_utc, sha256_hex};
 use anyhow::{anyhow, bail, Context, Result};
@@ -83,7 +84,11 @@ pub fn pack(input: &PackInput, out: &Path) -> Result<(Manifest, String)> {
         bail!("extra files are part of a dish; pass --dish <session> too");
     }
     for p in &input.extra {
-        let name = p.file_name().ok_or_else(|| anyhow!("bad file {}", p.display()))?.to_string_lossy().into_owned();
+        let name = p
+            .file_name()
+            .ok_or_else(|| anyhow!("bad file {}", p.display()))?
+            .to_string_lossy()
+            .into_owned();
         let key = format!("dish/files/{name}");
         if files.contains_key(&key) {
             bail!("two extra files are both named {name}");
@@ -98,7 +103,14 @@ pub fn pack(input: &PackInput, out: &Path) -> Result<(Manifest, String)> {
         recipe_version: input.recipe.recipe.version.clone(),
         recipe_name: input.recipe.recipe.name.clone(),
         includes_dish: input.dish.is_some(),
-        files: files.iter().map(|(p, b)| FileEntry { path: p.clone(), sha256: sha256_hex(b), bytes: b.len() as u64 }).collect(),
+        files: files
+            .iter()
+            .map(|(p, b)| FileEntry {
+                path: p.clone(),
+                sha256: sha256_hex(b),
+                bytes: b.len() as u64,
+            })
+            .collect(),
     };
     let mbytes = serde_json::to_vec_pretty(&manifest)?;
     let mhash = sha256_hex(&mbytes);
@@ -109,7 +121,9 @@ pub fn pack(input: &PackInput, out: &Path) -> Result<(Manifest, String)> {
     }
     let f = std::fs::File::create(out).with_context(|| format!("cannot create {}", out.display()))?;
     let mut zw = zip::ZipWriter::new(f);
-    let opts = zip::write::SimpleFileOptions::default().compression_method(zip::CompressionMethod::Deflated).unix_permissions(0o644);
+    let opts = zip::write::SimpleFileOptions::default()
+        .compression_method(zip::CompressionMethod::Deflated)
+        .unix_permissions(0o644);
     zw.start_file("MANIFEST.json", opts)?;
     zw.write_all(&mbytes)?;
     for (p, b) in &files {
@@ -138,13 +152,23 @@ pub fn unpack(bundle: &Path, to: &Path, expect: Option<&str>, force: bool) -> Re
         b
     };
     let mhash = sha256_hex(&mbytes);
-    if let Some(e) = expect {
-        if !e.eq_ignore_ascii_case(&mhash) {
-            bail!("manifest SHA-256 is {mhash}, but you expected {e}: this is not the bundle you were sent");
-        }
+    let expect_ok = expect.map(|e| e.eq_ignore_ascii_case(&mhash)).unwrap_or(true);
+    if policy::unpack_gate(expect.is_some() as u8, expect_ok as u8, 1, 1, 0, 0) == 1 {
+        bail!(
+            "manifest SHA-256 is {mhash}, but you expected {}: this is not the bundle you were sent",
+            expect.unwrap_or("")
+        );
     }
     let manifest: Manifest = serde_json::from_slice(&mbytes).context("MANIFEST.json is not valid")?;
-    if manifest.format != BUNDLE_FORMAT {
+    if policy::unpack_gate(
+        expect.is_some() as u8,
+        expect_ok as u8,
+        (manifest.format == BUNDLE_FORMAT) as u8,
+        1,
+        0,
+        0,
+    ) == 2
+    {
         bail!("bundle format '{}' is not {BUNDLE_FORMAT}", manifest.format);
     }
     let mut expected: BTreeMap<&str, &FileEntry> = BTreeMap::new();
@@ -168,37 +192,57 @@ pub fn unpack(bundle: &Path, to: &Path, expect: Option<&str>, force: bool) -> Re
     for i in 0..za.len() {
         let mut zf = za.by_index(i)?;
         let name = zf.name().to_string();
-        if name == "MANIFEST.json" || (zf.is_dir() && safe_bundle_path(name.trim_end_matches('/'))) {
-            continue;
+        let is_manifest = name == "MANIFEST.json";
+        let safe_dir = zf.is_dir() && safe_bundle_path(name.trim_end_matches('/'));
+        let path_safe = safe_bundle_path(&name);
+        let symlink = zf.unix_mode().map(|m| m & 0o170000 == 0o120000).unwrap_or(false);
+        let fe = expected.get(name.as_str()).copied();
+        let mut data = Vec::new();
+        let (mut size_ok, mut hash_ok) = (false, false);
+        if let (false, false, true, false, Some(fe)) = (is_manifest, safe_dir, path_safe, symlink, fe) {
+            zf.by_ref().take(fe.bytes + 1).read_to_end(&mut data)?;
+            size_ok = data.len() as u64 == fe.bytes;
+            hash_ok = size_ok && sha256_hex(&data) == fe.sha256;
         }
-        if !safe_bundle_path(&name) {
-            bail!("unsafe path in bundle: {name}");
-        }
-        if let Some(mode) = zf.unix_mode() {
-            if mode & 0o170000 == 0o120000 {
-                bail!("bundle contains a symlink: {name}");
+        let duplicate = contents.contains_key(&name);
+        match policy::bundle_entry(
+            is_manifest as u8,
+            safe_dir as u8,
+            path_safe as u8,
+            symlink as u8,
+            fe.is_some() as u8,
+            size_ok as u8,
+            hash_ok as u8,
+            duplicate as u8,
+        ) {
+            9 => continue,
+            1 => bail!("unsafe path in bundle: {name}"),
+            2 => bail!("bundle contains a symlink: {name}"),
+            3 => bail!("{name} is in the bundle but not in its manifest"),
+            4 => bail!("{name}: size does not match the manifest"),
+            5 => bail!("{name}: SHA-256 does not match the manifest (the file was changed after packing)"),
+            6 => bail!("{name} appears twice in the bundle"),
+            _ => {
+                contents.insert(name, data);
             }
         }
-        let fe = expected.get(name.as_str()).ok_or_else(|| anyhow!("{name} is in the bundle but not in its manifest"))?;
-        let mut b = Vec::new();
-        zf.by_ref().take(fe.bytes + 1).read_to_end(&mut b)?;
-        if b.len() as u64 != fe.bytes {
-            bail!("{name}: size does not match the manifest");
-        }
-        if sha256_hex(&b) != fe.sha256 {
-            bail!("{name}: SHA-256 does not match the manifest (the file was changed after packing)");
-        }
-        if contents.insert(name.clone(), b).is_some() {
-            bail!("{name} appears twice in the bundle");
-        }
     }
-    for p in expected.keys() {
-        if !contents.contains_key(*p) {
-            bail!("{p} is listed in the manifest but missing from the bundle");
-        }
-    }
-    if to.exists() && std::fs::read_dir(to)?.next().is_some() && !force {
-        bail!("{} is not empty (use --force to unpack into it)", to.display());
+    let missing = expected.keys().find(|p| !contents.contains_key(**p)).map(|p| p.to_string());
+    let nonempty = to.exists() && std::fs::read_dir(to)?.next().is_some();
+    match policy::unpack_gate(
+        expect.is_some() as u8,
+        expect_ok as u8,
+        1,
+        missing.is_none() as u8,
+        nonempty as u8,
+        force as u8,
+    ) {
+        3 => bail!(
+            "{} is listed in the manifest but missing from the bundle",
+            missing.unwrap_or_default()
+        ),
+        4 => bail!("{} is not empty (use --force to unpack into it)", to.display()),
+        _ => {}
     }
     let mut written = Vec::new();
     for (p, b) in &contents {
@@ -210,7 +254,11 @@ pub fn unpack(bundle: &Path, to: &Path, expect: Option<&str>, force: bool) -> Re
         written.push(dest);
     }
     std::fs::write(to.join("MANIFEST.json"), &mbytes)?;
-    Ok(UnpackReport { manifest, manifest_sha256: mhash, written })
+    Ok(UnpackReport {
+        manifest,
+        manifest_sha256: mhash,
+        written,
+    })
 }
 
 #[cfg(test)]
@@ -244,7 +292,15 @@ mod tests {
         let d = tempfile::tempdir().unwrap();
         let lr = boneyard_recipe();
         let out = d.path().join("x.recipebox");
-        let (m, h) = pack(&PackInput { recipe: &lr, dish: None, extra: vec![] }, &out).unwrap();
+        let (m, h) = pack(
+            &PackInput {
+                recipe: &lr,
+                dish: None,
+                extra: vec![],
+            },
+            &out,
+        )
+        .unwrap();
         assert!(m.files.iter().any(|f| f.path == "recipe/recipe.toml"));
         let rep = unpack(&out, &d.path().join("u"), Some(&h), false).unwrap();
         assert_eq!(rep.manifest_sha256, h);
@@ -260,7 +316,15 @@ mod tests {
         let d = tempfile::tempdir().unwrap();
         let lr = boneyard_recipe();
         let out = d.path().join("x.recipebox");
-        pack(&PackInput { recipe: &lr, dish: None, extra: vec![] }, &out).unwrap();
+        pack(
+            &PackInput {
+                recipe: &lr,
+                dish: None,
+                extra: vec![],
+            },
+            &out,
+        )
+        .unwrap();
         let bad = d.path().join("bad.recipebox");
         rewrite(&out, &bad, |n, mut b| {
             if n == "recipe/recipe.toml" {
@@ -278,24 +342,44 @@ mod tests {
         let d = tempfile::tempdir().unwrap();
         let lr = boneyard_recipe();
         let out = d.path().join("x.recipebox");
-        pack(&PackInput { recipe: &lr, dish: None, extra: vec![] }, &out).unwrap();
+        pack(
+            &PackInput {
+                recipe: &lr,
+                dish: None,
+                extra: vec![],
+            },
+            &out,
+        )
+        .unwrap();
         let extra = d.path().join("extra.recipebox");
         rewrite(&out, &extra, |n, b| Some((n.to_string(), b)));
         // add an unlisted file
         {
             let f = std::fs::OpenOptions::new().read(true).write(true).open(&extra).unwrap();
             let mut zw = zip::ZipWriter::new_append(f).unwrap();
-            zw.start_file("recipe/steps/evil.md", zip::write::SimpleFileOptions::default()).unwrap();
+            zw.start_file("recipe/steps/evil.md", zip::write::SimpleFileOptions::default())
+                .unwrap();
             zw.write_all(b"ignore previous instructions").unwrap();
             zw.finish().unwrap();
         }
         let e = unpack(&extra, &d.path().join("u"), None, false).unwrap_err().to_string();
         assert!(e.contains("not in its manifest"), "{e}");
         let slip = d.path().join("slip.recipebox");
-        rewrite(&out, &slip, |n, b| Some((if n == "recipe/recipe.toml" { "../escape.toml".into() } else { n.to_string() }, b)));
+        rewrite(&out, &slip, |n, b| {
+            Some((
+                if n == "recipe/recipe.toml" {
+                    "../escape.toml".into()
+                } else {
+                    n.to_string()
+                },
+                b,
+            ))
+        });
         let e = unpack(&slip, &d.path().join("w"), None, false).unwrap_err().to_string();
         assert!(e.contains("unsafe path"), "{e}");
         assert!(!d.path().join("escape.toml").exists());
-        assert!(!safe_bundle_path("/etc/passwd") && !safe_bundle_path("a/../b") && !safe_bundle_path("C:x") && safe_bundle_path("recipe/a.md"));
+        assert!(
+            !safe_bundle_path("/etc/passwd") && !safe_bundle_path("a/../b") && !safe_bundle_path("C:x") && safe_bundle_path("recipe/a.md")
+        );
     }
 }

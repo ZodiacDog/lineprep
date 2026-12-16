@@ -16,11 +16,21 @@ pub struct OpenAiConfig {
 impl OpenAiConfig {
     /// Read RECIPE_AI_BASE_URL, RECIPE_AI_MODEL and (optional) RECIPE_AI_API_KEY.
     pub fn from_env() -> Result<Self> {
-        let base_url = std::env::var("RECIPE_AI_BASE_URL").map_err(|_| anyhow!("set RECIPE_AI_BASE_URL (e.g. https://api.openai.com/v1, https://api.x.ai/v1, http://localhost:11434/v1)"))?;
+        let base_url = std::env::var("RECIPE_AI_BASE_URL").map_err(|_| {
+            anyhow!("set RECIPE_AI_BASE_URL (e.g. https://api.openai.com/v1, https://api.x.ai/v1, http://localhost:11434/v1)")
+        })?;
         let model = std::env::var("RECIPE_AI_MODEL").map_err(|_| anyhow!("set RECIPE_AI_MODEL (the model name your endpoint serves)"))?;
         let api_key = std::env::var("RECIPE_AI_API_KEY").ok().filter(|k| !k.is_empty());
-        let secs = std::env::var("RECIPE_AI_TIMEOUT_SECS").ok().and_then(|s| s.parse().ok()).unwrap_or(120);
-        Ok(Self { base_url, model, api_key, timeout: Duration::from_secs(secs) })
+        let secs = std::env::var("RECIPE_AI_TIMEOUT_SECS")
+            .ok()
+            .and_then(|s| s.parse().ok())
+            .unwrap_or(120);
+        Ok(Self {
+            base_url,
+            model,
+            api_key,
+            timeout: Duration::from_secs(secs),
+        })
     }
 }
 
@@ -123,9 +133,16 @@ pub mod mock {
                 reader.read_exact(&mut buf).unwrap();
                 let mut s = stream;
                 let reason = if status == 200 { "OK" } else { "Error" };
-                let resp = format!("HTTP/1.1 {status} {reason}\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}", body.len());
+                let resp = format!(
+                    "HTTP/1.1 {status} {reason}\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
+                    body.len()
+                );
                 s.write_all(resp.as_bytes()).unwrap();
-                let _ = tx.send(Seen { request_line: request_line.trim().to_string(), headers, body: String::from_utf8_lossy(&buf).into_owned() });
+                let _ = tx.send(Seen {
+                    request_line: request_line.trim().to_string(),
+                    headers,
+                    body: String::from_utf8_lossy(&buf).into_owned(),
+                });
             }
         });
         (format!("http://{addr}/v1"), rx)
@@ -142,7 +159,12 @@ mod tests {
     use super::*;
 
     fn cfg(base: String, key: Option<&str>) -> OpenAiConfig {
-        OpenAiConfig { base_url: base, model: "test-model".into(), api_key: key.map(String::from), timeout: Duration::from_secs(10) }
+        OpenAiConfig {
+            base_url: base,
+            model: "test-model".into(),
+            api_key: key.map(String::from),
+            timeout: Duration::from_secs(10),
+        }
     }
 
     #[test]

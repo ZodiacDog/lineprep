@@ -54,9 +54,20 @@ fn humanize(lr: &LoadedRecipe, text: &str) -> String {
         out.push_str(&text[last..r.start]);
         let p = &r.path;
         let rep = match p[0].as_str() {
-            "ingredients" => format!("[{}]", lr.ingredient(&p[1]).map(|i| i.label.clone()).unwrap_or_else(|| p[1].clone())),
+            "ingredients" => format!(
+                "[{}]",
+                lr.ingredient(&p[1]).map(|i| i.label.clone()).unwrap_or_else(|| p[1].clone())
+            ),
             "files" => format!("[{} of the file '{}']", p.get(2).map(String::as_str).unwrap_or("details"), p[1]),
-            "steps" => format!("[result of step '{}'{}]", p[1], if p.len() > 2 { format!(", field {}", p[2..].join(".")) } else { String::new() }),
+            "steps" => format!(
+                "[result of step '{}'{}]",
+                p[1],
+                if p.len() > 2 {
+                    format!(", field {}", p[2..].join("."))
+                } else {
+                    String::new()
+                }
+            ),
             "recipe" => match p.get(1).map(String::as_str) {
                 Some("name") => lr.recipe.name.clone(),
                 Some("id") => lr.recipe.id.clone(),
@@ -108,9 +119,21 @@ pub fn instructions(lr: &LoadedRecipe) -> String {
             m.push_str("\n\n");
         }
     }
-    let formats = if r.plating.formats.is_empty() { "markdown".to_string() } else { r.plating.formats.join(", ") };
-    m.push_str(&format!("## Plating\n\nPresent the result as \"{}\" in one of: {formats}.\n\n", lr.title()));
-    m.push_str(&format!("---\nExported from Recipe Box recipe `{}` v{}. Authors: {}.\n", r.id, r.version, r.authors.join("; ")));
+    let formats = if r.plating.formats.is_empty() {
+        "markdown".to_string()
+    } else {
+        r.plating.formats.join(", ")
+    };
+    m.push_str(&format!(
+        "## Plating\n\nPresent the result as \"{}\" in one of: {formats}.\n\n",
+        lr.title()
+    ));
+    m.push_str(&format!(
+        "---\nExported from Recipe Box recipe `{}` v{}. Authors: {}.\n",
+        r.id,
+        r.version,
+        r.authors.join("; ")
+    ));
     m
 }
 
@@ -129,7 +152,10 @@ pub fn export(lr: &LoadedRecipe, target: &str, out: &Path, force: bool) -> Resul
             let dir = out.join(&name);
             let file = dir.join("SKILL.md");
             check(&file)?;
-            let desc: String = format!("{} Use when the user wants to: {}.", r.summary.trim(), r.name.to_lowercase()).chars().take(1024).collect();
+            let desc: String = format!("{} Use when the user wants to: {}.", r.summary.trim(), r.name.to_lowercase())
+                .chars()
+                .take(1024)
+                .collect();
             let mut fm = format!("---\nname: {name}\ndescription: {}\n", yaml_str(&desc));
             if let Some(l) = &r.license {
                 fm.push_str(&format!("license: {}\n", yaml_str(l)));

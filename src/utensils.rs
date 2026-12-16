@@ -27,7 +27,11 @@ const fn a(name: &'static str, required: bool, help: &'static str) -> Arg {
 }
 
 pub const CATALOG: &[UtensilSpec] = &[
-    UtensilSpec { name: "hash.sha256", summary: "SHA-256 fingerprint of a file.", args: &[a("path", true, "file to hash")] },
+    UtensilSpec {
+        name: "hash.sha256",
+        summary: "SHA-256 fingerprint of a file.",
+        args: &[a("path", true, "file to hash")],
+    },
     UtensilSpec {
         name: "exif.read",
         summary: "Camera, capture time and GPS position (decimal degrees) from a photo's EXIF data.",
@@ -53,7 +57,10 @@ pub const CATALOG: &[UtensilSpec] = &[
     UtensilSpec {
         name: "findlog.verify",
         summary: "Re-check every link of a find ledger: edits, deletions, insertions, reordering, and photos changed since logging.",
-        args: &[a("ledger", true, "ledger file"), a("photos_root", false, "folder that relative photo paths are resolved against")],
+        args: &[
+            a("ledger", true, "ledger file"),
+            a("photos_root", false, "folder that relative photo paths are resolved against"),
+        ],
     },
     UtensilSpec {
         name: "units.length",
@@ -124,7 +131,11 @@ fn text<'a>(args: &'a BTreeMap<String, String>, k: &str) -> Result<&'a str> {
 /// Run a utensil. Empty-string arguments are treated as absent.
 pub fn run(name: &str, raw: &BTreeMap<String, String>) -> Result<Value> {
     let sp = spec(name).ok_or_else(|| anyhow!("unknown utensil '{name}'"))?;
-    let args: BTreeMap<String, String> = raw.iter().filter(|(_, v)| !v.trim().is_empty()).map(|(k, v)| (k.clone(), v.clone())).collect();
+    let args: BTreeMap<String, String> = raw
+        .iter()
+        .filter(|(_, v)| !v.trim().is_empty())
+        .map(|(k, v)| (k.clone(), v.clone()))
+        .collect();
     for ar in sp.args {
         if ar.required && !args.contains_key(ar.name) {
             bail!("utensil '{name}' needs argument '{}'", ar.name);
@@ -182,7 +193,11 @@ pub fn run(name: &str, raw: &BTreeMap<String, String>) -> Result<Value> {
                     }
                 }
             }
-            let entry = ledger::append(Path::new(text(&args, "ledger")?), Value::Object(payload), args.get("recorded_at").map(String::as_str))?;
+            let entry = ledger::append(
+                Path::new(text(&args, "ledger")?),
+                Value::Object(payload),
+                args.get("recorded_at").map(String::as_str),
+            )?;
             Ok(json!({"ledger": text(&args, "ledger")?, "entry": entry, "head": entry["hash"], "seq": entry["seq"]}))
         }
         "findlog.verify" => {
@@ -207,7 +222,9 @@ pub fn run(name: &str, raw: &BTreeMap<String, String>) -> Result<Value> {
             }
             let per_day = ch * 1440.0 / iv;
             let days = mem / per_day;
-            Ok(json!({"readings_per_day": round_to(per_day, 3), "days": round_to(days, 2), "whole_days": days.floor(), "years": round_to(days / 365.25, 3)}))
+            Ok(
+                json!({"readings_per_day": round_to(per_day, 3), "days": round_to(days, 2), "whole_days": days.floor(), "years": round_to(days / 365.25, 3)}),
+            )
         }
         _ => bail!("utensil '{name}' is declared but not implemented"),
     }
@@ -332,8 +349,16 @@ pub fn exif_read(path: &Path) -> Result<Value> {
     let lon = get(exif::Tag::GPSLongitude).and_then(rational_triplet_to_deg);
     let gps = match (lat, lon) {
         (Some(la), Some(lo)) => {
-            let la = if s(exif::Tag::GPSLatitudeRef).as_deref() == Some("S") { -la } else { la };
-            let lo = if s(exif::Tag::GPSLongitudeRef).as_deref() == Some("W") { -lo } else { lo };
+            let la = if s(exif::Tag::GPSLatitudeRef).as_deref() == Some("S") {
+                -la
+            } else {
+                la
+            };
+            let lo = if s(exif::Tag::GPSLongitudeRef).as_deref() == Some("W") {
+                -lo
+            } else {
+                lo
+            };
             let alt = get(exif::Tag::GPSAltitude).and_then(|f| match &f.value {
                 exif::Value::Rational(v) if !v.is_empty() && v[0].denom != 0 => Some(v[0].to_f64()),
                 _ => None,
@@ -377,7 +402,13 @@ mod tests {
         // 36 mm full frame, 50 mm lens, 6000 px wide, 1 m away, 300 mm bone, 70% overlap
         let v = run(
             "photogrammetry.plan",
-            &args(&[("sensor_width_mm", "36"), ("focal_length_mm", "50"), ("image_width_px", "6000"), ("distance_mm", "1000"), ("object_length_mm", "300")]),
+            &args(&[
+                ("sensor_width_mm", "36"),
+                ("focal_length_mm", "50"),
+                ("image_width_px", "6000"),
+                ("distance_mm", "1000"),
+                ("object_length_mm", "300"),
+            ]),
         )
         .unwrap();
         assert_eq!(v["footprint_width_mm"], 720.0);
@@ -389,7 +420,13 @@ mod tests {
         // a 10-foot (3048 mm) tusk at the same distance needs sections
         let t = run(
             "photogrammetry.plan",
-            &args(&[("sensor_width_mm", "36"), ("focal_length_mm", "50"), ("image_width_px", "6000"), ("distance_mm", "1000"), ("object_length_mm", "3048")]),
+            &args(&[
+                ("sensor_width_mm", "36"),
+                ("focal_length_mm", "50"),
+                ("image_width_px", "6000"),
+                ("distance_mm", "1000"),
+                ("object_length_mm", "3048"),
+            ]),
         )
         .unwrap();
         assert_eq!(t["sections_needed"], 6.0); // 3048/720 = 4.233 -> /0.8 -> 5.29 -> 6
@@ -397,7 +434,11 @@ mod tests {
 
     #[test]
     fn sampling_table_is_contiguous_and_truncated() {
-        let v = run("sampling.intervals", &args(&[("top_cm", "100"), ("bottom_cm", "111"), ("interval_cm", "2"), ("prefix", "YD")])).unwrap();
+        let v = run(
+            "sampling.intervals",
+            &args(&[("top_cm", "100"), ("bottom_cm", "111"), ("interval_cm", "2"), ("prefix", "YD")]),
+        )
+        .unwrap();
         assert_eq!(v["count"], 6);
         let s = v["samples"].as_array().unwrap();
         assert_eq!(s[0]["id"], "YD-001");
@@ -406,13 +447,21 @@ mod tests {
         for w in s.windows(2) {
             assert_eq!(w[0]["bottom_cm"], w[1]["top_cm"]);
         }
-        assert!(run("sampling.intervals", &args(&[("top_cm", "5"), ("bottom_cm", "1"), ("interval_cm", "1")])).is_err());
+        assert!(run(
+            "sampling.intervals",
+            &args(&[("top_cm", "5"), ("bottom_cm", "1"), ("interval_cm", "1")])
+        )
+        .is_err());
     }
 
     #[test]
     fn logger_capacity_math() {
         // 4 channels every 15 min = 384/day; 64,000 readings -> 166.67 days
-        let v = run("logger.capacity", &args(&[("memory_readings", "64000"), ("channels", "4"), ("interval_minutes", "15")])).unwrap();
+        let v = run(
+            "logger.capacity",
+            &args(&[("memory_readings", "64000"), ("channels", "4"), ("interval_minutes", "15")]),
+        )
+        .unwrap();
         assert_eq!(v["readings_per_day"], 384.0);
         assert_eq!(v["days"], 166.67);
         assert_eq!(v["whole_days"], 166.0);

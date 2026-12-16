@@ -1,5 +1,6 @@
 //! The recipebox/1 recipe format: loading and validation.
 
+use crate::policy;
 use crate::template::find_refs;
 use crate::utensils;
 use anyhow::{anyhow, Context, Result};
@@ -114,9 +115,7 @@ impl LoadedRecipe {
 /// Is this relative path safe to resolve inside a recipe folder?
 pub fn safe_relative(p: &str) -> bool {
     let path = Path::new(p);
-    !p.is_empty()
-        && !p.contains('\\')
-        && path.components().all(|c| matches!(c, Component::Normal(_) | Component::CurDir))
+    !p.is_empty() && !p.contains('\\') && path.components().all(|c| matches!(c, Component::Normal(_) | Component::CurDir))
 }
 
 /// Load recipe.toml and its prompt bodies from a folder.
@@ -129,7 +128,10 @@ pub fn load(dir: &Path) -> Result<LoadedRecipe> {
     for s in &recipe.steps {
         if let Some(p) = &s.prompt {
             if !safe_relative(p) {
-                load_problems.push(format!("step '{}': prompt path '{}' must be a relative path inside the recipe folder", s.id, p));
+                load_problems.push(format!(
+                    "step '{}': prompt path '{}' must be a relative path inside the recipe folder",
+                    s.id, p
+                ));
                 continue;
             }
             match std::fs::read_to_string(dir.join(p)) {
@@ -140,14 +142,21 @@ pub fn load(dir: &Path) -> Result<LoadedRecipe> {
             }
         }
     }
-    Ok(LoadedRecipe { dir: dir.to_path_buf(), recipe, prompts, load_problems })
+    Ok(LoadedRecipe {
+        dir: dir.to_path_buf(),
+        recipe,
+        prompts,
+        load_problems,
+    })
 }
 
 fn valid_id(id: &str) -> bool {
     !id.is_empty()
         && id.split('.').all(|seg| {
             !seg.is_empty()
-                && seg.chars().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-' || c == '_')
+                && seg
+                    .chars()
+                    .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-' || c == '_')
                 && !seg.starts_with('-')
                 && !seg.ends_with('-')
         })
@@ -193,7 +202,10 @@ pub fn validate(lr: &LoadedRecipe) -> Vec<String> {
             errs.push(format!("duplicate ingredient id '{}'", i.id));
         }
         if !INGREDIENT_KINDS.contains(&i.kind.as_str()) {
-            errs.push(format!("ingredient '{}': kind '{}' must be one of {INGREDIENT_KINDS:?}", i.id, i.kind));
+            errs.push(format!(
+                "ingredient '{}': kind '{}' must be one of {INGREDIENT_KINDS:?}",
+                i.id, i.kind
+            ));
         }
         if i.kind == "file" {
             file_ids.insert(i.id.clone());
@@ -255,7 +267,15 @@ pub fn validate(lr: &LoadedRecipe) -> Vec<String> {
                     }
                 }
                 for (k, v) in &s.with {
-                    check_refs(&mut errs, &format!("step '{}' argument '{k}'", s.id), v, &ing_ids, &file_ids, &earlier, true);
+                    check_refs(
+                        &mut errs,
+                        &format!("step '{}' argument '{k}'", s.id),
+                        v,
+                        &ing_ids,
+                        &file_ids,
+                        &earlier,
+                        true,
+                    );
                 }
             }
             "prompt" => {
@@ -266,7 +286,15 @@ pub fn validate(lr: &LoadedRecipe) -> Vec<String> {
                     errs.push(format!("step '{}': prompt step needs 'prompt' (a Markdown file)", s.id));
                 }
                 if let Some(body) = lr.prompts.get(&s.id) {
-                    check_refs(&mut errs, &format!("step '{}' prompt", s.id), body, &ing_ids, &file_ids, &earlier, false);
+                    check_refs(
+                        &mut errs,
+                        &format!("step '{}' prompt", s.id),
+                        body,
+                        &ing_ids,
+                        &file_ids,
+                        &earlier,
+                        false,
+                    );
                 }
             }
             other => errs.push(format!("step '{}': kind '{other}' must be 'utensil' or 'prompt'", s.id)),
@@ -305,33 +333,33 @@ fn check_refs(
     };
     for rf in refs {
         let name = rf.path.join(".");
-        let head = rf.path[0].as_str();
         let second = rf.path.get(1).map(String::as_str).unwrap_or("");
-        match head {
-            "ingredients" => {
-                if rf.path.len() != 2 || !ings.contains(second) {
-                    errs.push(format!("{whr}: {{{{{name}}}}} is not a declared ingredient"));
-                }
-            }
-            "files" => {
-                if rf.path.len() != 3 || !files.contains(second) || !["sha256", "bytes", "path"].contains(&rf.path[2].as_str()) {
-                    errs.push(format!("{whr}: {{{{{name}}}}} must be files.<file ingredient>.sha256|bytes|path"));
-                }
-            }
-            "steps" => match earlier.get(second) {
-                None => errs.push(format!("{whr}: {{{{{name}}}}} must refer to an earlier step")),
-                Some(kind) if utensil_arg && kind == "prompt" => errs.push(format!(
-                    "{whr}: {{{{{name}}}}} feeds AI output into a utensil; utensil arguments may only use ingredients and earlier utensil results"
-                )),
-                _ => {}
-            },
-            "recipe" => {
-                if !(rf.path.len() == 2 && ["id", "name", "version"].contains(&second)) {
-                    errs.push(format!("{whr}: {{{{{name}}}}} must be recipe.id|name|version"));
-                }
-            }
-            _ => errs.push(format!("{whr}: {{{{{name}}}}} must start with ingredients., files., steps. or recipe.")),
-        }
+        let (head, shape) = match rf.path[0].as_str() {
+            "ingredients" => (1, rf.path.len() == 2 && ings.contains(second)),
+            "files" => (
+                2,
+                rf.path.len() == 3 && files.contains(second) && ["sha256", "bytes", "path"].contains(&rf.path[2].as_str()),
+            ),
+            "steps" => (3, true),
+            "recipe" => (4, rf.path.len() == 2 && ["id", "name", "version"].contains(&second)),
+            _ => (0, false),
+        };
+        let target = match (head, earlier.get(second)) {
+            (3, None) => 0,
+            (3, Some(kind)) if kind == "prompt" => 2,
+            (3, Some(_)) => 1,
+            _ => 0,
+        };
+        let msg = match policy::ref_check(head, shape as u8, if utensil_arg { 1 } else { 2 }, target) {
+            0 => continue,
+            1 => format!("{whr}: {{{{{name}}}}} is not a declared ingredient"),
+            2 => format!("{whr}: {{{{{name}}}}} must be files.<file ingredient>.sha256|bytes|path"),
+            3 => format!("{whr}: {{{{{name}}}}} must refer to an earlier step"),
+            4 => format!("{whr}: {{{{{name}}}}} feeds AI output into a utensil; utensil arguments may only use ingredients and earlier utensil results"),
+            5 => format!("{whr}: {{{{{name}}}}} must be recipe.id|name|version"),
+            _ => format!("{whr}: {{{{{name}}}}} must start with ingredients., files., steps. or recipe."),
+        };
+        errs.push(msg);
     }
 }
 
@@ -371,7 +399,10 @@ pub fn resolve(arg: &str, cookbooks: &Path) -> Result<LoadedRecipe> {
             }
         }
     }
-    Err(anyhow!("no recipe '{arg}' (not a folder with recipe.toml, and no id match under {})", cookbooks.display()))
+    Err(anyhow!(
+        "no recipe '{arg}' (not a folder with recipe.toml, and no id match under {})",
+        cookbooks.display()
+    ))
 }
 
 #[cfg(test)]
@@ -411,7 +442,11 @@ prompt = "steps/describe.md"
     #[test]
     fn good_recipe_validates() {
         let d = tempfile::tempdir().unwrap();
-        write_recipe(d.path(), GOOD, &[("steps/describe.md", "Hash: {{steps.hash.sha256}} of {{files.file.sha256}}")]);
+        write_recipe(
+            d.path(),
+            GOOD,
+            &[("steps/describe.md", "Hash: {{steps.hash.sha256}} of {{files.file.sha256}}")],
+        );
         let lr = load(d.path()).unwrap();
         assert_eq!(validate(&lr), Vec::<String>::new());
     }
@@ -444,7 +479,9 @@ with = { path = "{{steps.describe}}" }
     #[test]
     fn prompt_path_traversal_and_bad_format_are_rejected() {
         let d = tempfile::tempdir().unwrap();
-        let t = GOOD.replace("steps/describe.md", "../../etc/passwd").replace("recipebox/1", "recipebox/9");
+        let t = GOOD
+            .replace("steps/describe.md", "../../etc/passwd")
+            .replace("recipebox/1", "recipebox/9");
         write_recipe(d.path(), &t, &[]);
         let errs = validate(&load(d.path()).unwrap());
         assert!(errs.iter().any(|e| e.contains("relative path inside")), "{errs:?}");
@@ -454,7 +491,11 @@ with = { path = "{{steps.describe}}" }
     #[test]
     fn forward_and_unknown_refs_are_rejected() {
         let d = tempfile::tempdir().unwrap();
-        write_recipe(d.path(), GOOD, &[("steps/describe.md", "{{steps.later}} {{ingredients.nope}} {{weird.x}}")]);
+        write_recipe(
+            d.path(),
+            GOOD,
+            &[("steps/describe.md", "{{steps.later}} {{ingredients.nope}} {{weird.x}}")],
+        );
         let errs = validate(&load(d.path()).unwrap());
         assert_eq!(errs.len(), 3, "{errs:?}");
     }

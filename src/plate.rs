@@ -67,10 +67,24 @@ pub fn to_csv(dish: &Value) -> String {
 pub fn to_markdown(dish: &Value) -> String {
     let mut m = format!("# {}\n\n", value_text(&dish["title"]));
     m.push_str("| | |\n|---|---|\n");
-    m.push_str(&format!("| Recipe | {} (`{}` v{}) |\n", value_text(&dish["recipe"]["name"]), value_text(&dish["recipe"]["id"]), value_text(&dish["recipe"]["version"])));
-    m.push_str(&format!("| Session | {} |\n| Started | {} |\n| Finished | {} |\n", value_text(&dish["session"]), value_text(&dish["started_at"]), value_text(&dish["finished_at"])));
+    m.push_str(&format!(
+        "| Recipe | {} (`{}` v{}) |\n",
+        value_text(&dish["recipe"]["name"]),
+        value_text(&dish["recipe"]["id"]),
+        value_text(&dish["recipe"]["version"])
+    ));
+    m.push_str(&format!(
+        "| Session | {} |\n| Started | {} |\n| Finished | {} |\n",
+        value_text(&dish["session"]),
+        value_text(&dish["started_at"]),
+        value_text(&dish["finished_at"])
+    ));
     let model = value_text(&dish["model"]);
-    m.push_str(&format!("| AI backend | {}{} |\n", value_text(&dish["backend"]), if model.is_empty() { String::new() } else { format!(" ({model})") }));
+    m.push_str(&format!(
+        "| AI backend | {}{} |\n",
+        value_text(&dish["backend"]),
+        if model.is_empty() { String::new() } else { format!(" ({model})") }
+    ));
     m.push_str(&format!("| Made with | {} |\n\n", value_text(&dish["made_with"])));
     m.push_str("## Ingredients\n\n| Ingredient | Value |\n|---|---|\n");
     if let Some(o) = dish["ingredients"].as_object() {
@@ -84,7 +98,10 @@ pub fn to_markdown(dish: &Value) -> String {
     }
     if let Some(steps) = dish["steps"].as_array() {
         for (i, st) in steps.iter().enumerate() {
-            let tool = st["utensil"].as_str().map(|u| format!(" — utensil `{u}`")).unwrap_or_else(|| " — AI step".into());
+            let tool = st["utensil"]
+                .as_str()
+                .map(|u| format!(" — utensil `{u}`"))
+                .unwrap_or_else(|| " — AI step".into());
             m.push_str(&format!("\n## {}. {}{}\n\n", i + 1, value_text(&st["title"]), tool));
             match &st["output"] {
                 Value::String(t) => {
@@ -92,7 +109,10 @@ pub fn to_markdown(dish: &Value) -> String {
                     m.push('\n');
                 }
                 Value::Null => m.push_str("_(not cooked yet)_\n"),
-                other => m.push_str(&format!("```json\n{}\n```\n", serde_json::to_string_pretty(other).unwrap_or_default())),
+                other => m.push_str(&format!(
+                    "```json\n{}\n```\n",
+                    serde_json::to_string_pretty(other).unwrap_or_default()
+                )),
             }
         }
     }
@@ -112,7 +132,11 @@ pub fn render(dish: &Value, format: &str) -> Result<(String, &'static str)> {
 pub fn serve(dish: &Value, to: &Path, format: &str, force: bool) -> Result<PathBuf> {
     let (text, ext) = render(dish, format)?;
     std::fs::create_dir_all(to)?;
-    let stem = format!("{}-{}", value_text(&dish["recipe"]["id"]).replace('.', "_"), value_text(&dish["session"]));
+    let stem = format!(
+        "{}-{}",
+        value_text(&dish["recipe"]["id"]).replace('.', "_"),
+        value_text(&dish["session"])
+    );
     let path = to.join(format!("{stem}.{ext}"));
     if path.exists() && !force {
         bail!("{} already exists (use --force to replace it)", path.display());
@@ -123,7 +147,18 @@ pub fn serve(dish: &Value, to: &Path, format: &str, force: bool) -> Result<PathB
 
 /// Ledger entries as CSV, one row per find.
 pub fn ledger_csv(entries: &[Value]) -> String {
-    let cols = ["find_id", "description", "depth_m", "layer", "lat", "lon", "photo", "photo_sha256", "finder", "notes"];
+    let cols = [
+        "find_id",
+        "description",
+        "depth_m",
+        "layer",
+        "lat",
+        "lon",
+        "photo",
+        "photo_sha256",
+        "finder",
+        "notes",
+    ];
     let mut s = String::from("seq,recorded_at");
     for c in cols {
         s.push(',');
